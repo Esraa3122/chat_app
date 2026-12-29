@@ -1,29 +1,28 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
 import 'package:flutter/material.dart';
-import 'package:chat_app/app.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'more_screens_test.dart' show setUpMoreTests, startScreen;
+
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  setUpMoreTests();
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+  for (final arabic in [false, true]) {
+    final label = arabic ? 'المجموعات المنضم إليها' : 'Joined Groups';
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
+    testWidgets('$label switches to the Groups tab without pushing a route',
+        (tester) async {
+      final router = await startScreen(tester, '/more', arabic: arabic);
+      final controller =
+          tester.widget<PageView>(find.byType(PageView)).controller!;
+      expect(controller.page, 3);
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
-  });
+      await tester.tap(find.text(label));
+      await tester.pumpAndSettle();
+
+      expect(controller.page, 1);
+      expect(find.text('Groups destination'), findsOneWidget);
+      expect(router.canPop(), isFalse);
+      expect(tester.takeException(), isNull);
+    });
+  }
 }
