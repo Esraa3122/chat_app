@@ -1,3 +1,4 @@
+import 'package:chat_app/features/sign_up/data/data_sources/profile_store.dart';
 import 'package:chat_app/core/services/google_sign_in_service.dart';
 import 'package:chat_app/features/sign_up/data/models/user_model.dart';
 import 'package:chat_app/injection_container.dart';
@@ -34,10 +35,7 @@ class ProfileRemoteDataSourceImpl extends ProfileRemoteDataSource {
   Future<void> updateUser(UserModel user) async {
     final currentUser = FirebaseAuth.instance.currentUser;
     if (currentUser != null) {
-      await FirebaseFirestore.instance
-          .collection('users')
-          .doc(currentUser.uid)
-          .update(user.toJson());
+      await ProfileStore(FirebaseFirestore.instance).save(user);
     }
   }
 
@@ -53,9 +51,6 @@ class ProfileRemoteDataSourceImpl extends ProfileRemoteDataSource {
   
   @override
   Future<void> updateProfilePicture({required String newImageUrl, required String uid}) async{
-    await FirebaseFirestore.instance
-        .collection('users')
-        .doc(uid)
-        .update({'profile_pic_url': newImageUrl});
+    await ProfileStore(FirebaseFirestore.instance).updatePhoto(uid, newImageUrl);
   }
 }

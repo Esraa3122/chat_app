@@ -74,7 +74,7 @@ class MessageRemoteDataSourceImpl implements MessageRemoteDataSource {
 
   @override
   Future<UserModel> getUserById({required String uid}) async {
-    final doc = await firestore.collection('users').doc(uid).get();
+    final doc = await firestore.collection('directory').doc(uid).get();
     if (doc.exists) {
       return UserModel.fromJson(doc.data() as Map<String, dynamic>);
     } else {

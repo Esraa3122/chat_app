@@ -69,7 +69,7 @@ class ListViewBuilderAddMemberGroup extends StatelessWidget {
             title: CustomTextWidget(
                 text: member['name']!,
                 textStyle: TextStyle(color: context.color.textColor, fontSize: FontDetails.fontSizeS, fontWeight: FontDetails.semiBoldFontWeight)),
-            subtitle: CustomTextWidget(
+            subtitle: phone.isEmpty ? null : CustomTextWidget(
                 text: fullPhone,
                 textStyle: TextStyle(color: context.color.textColor)),
             trailing: Container(

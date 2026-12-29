@@ -72,7 +72,7 @@ class AppBarMessage2 extends StatelessWidget {
                       fontWeight: FontDetails.boldFontWeight,
                       fontSize: 16.sp),
                 ),
-                Directionality(
+                if (userModel.phone.isNotEmpty) Directionality(
                   textDirection: TextDirection.ltr,
                   child: CustomTextWidget(
                     text:

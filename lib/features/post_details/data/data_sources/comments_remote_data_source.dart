@@ -33,7 +33,7 @@ class CommentsRemoteDataSourceImpl implements CommentsRemoteDataSource {
       final batch = FirebaseFirestore.instance.batch();
 
       batch.set(commentRef, comment.toJson());
-      batch.update(postRef, {'comments_count': FieldValue.increment(1)});
+      batch.update(postRef, {'comments_count': FieldValue.increment(1), 'last_comment_id': comment.id});
 
       await batch.commit();
     } catch (e, stackTrace) {

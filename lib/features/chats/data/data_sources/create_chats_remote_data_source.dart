@@ -1,3 +1,4 @@
+import 'package:chat_app/features/sign_up/data/data_sources/profile_store.dart';
 import 'package:chat_app/features/chats/data/models/chats_model.dart';
 import 'package:chat_app/features/sign_up/data/models/user_model.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -18,16 +19,11 @@ class ChatsRemoteDataSourceImpl implements ChatsRemoteDataSource {
     FirebaseFirestore firestore = FirebaseFirestore.instance;
     String myUid = _requireUid();
 
-    QuerySnapshot userEmail = await firestore
-        .collection('users')
-        .where('phone', isEqualTo: phone)
-        .get();
-
-    if (userEmail.docs.isEmpty) {
+    final matches = await ProfileStore(firestore).findByPhone(phone, myUid);
+    if (matches.length != 1) {
       throw Exception("no_user_found_with_this_phone".tr());
     }
-
-    String userId = userEmail.docs.first.id;
+    final userId = matches.single.uid;
     List<String> members = [myUid, userId]..sort((a, b) => a.compareTo(b));
     String roomId = generateRoomId(myUid, userId);
 
@@ -80,7 +76,7 @@ class ChatsRemoteDataSourceImpl implements ChatsRemoteDataSource {
         String fImage = "";
 
         if (friendId.isNotEmpty) {
-          var userDoc = await firestore.collection('users').doc(friendId).get();
+          var userDoc = await firestore.collection('directory').doc(friendId).get();
           if (userDoc.exists) {
             fName = userDoc['name'] ?? "Unknown";
             fImage = userDoc['profile_pic_url'] ?? '';
@@ -120,18 +116,7 @@ class ChatsRemoteDataSourceImpl implements ChatsRemoteDataSource {
   Future<List<UserModel>> searchUserByPhone({required String phone}) async {
     FirebaseFirestore firestore = FirebaseFirestore.instance;
 
-    QuerySnapshot querySnapshot = await firestore
-        .collection('users')
-        .where('phone', isEqualTo: phone)
-        .get();
-
-    if (querySnapshot.docs.isEmpty) {
-      return [];
-    }
-
-    return querySnapshot.docs.map((doc) {
-      return UserModel.fromJson(doc.data() as Map<String, dynamic>);
-    }).toList();
+    return ProfileStore(firestore).findByPhone(phone, _requireUid());
   }
 }
 

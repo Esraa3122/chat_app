@@ -24,7 +24,7 @@ class GroupsRemoteDataSourceImpl implements GroupsRemoteDataSource {
     String myUid = FirebaseAuth.instance.currentUser!.uid;
     String groupId = FirebaseFirestore.instance.collection("groups").doc().id;
     DocumentSnapshot userDoc =
-        await FirebaseFirestore.instance.collection("users").doc(myUid).get();
+        await FirebaseFirestore.instance.collection("directory").doc(myUid).get();
     String myName = "unknown".tr();
     String myImage = "";
     if (userDoc.exists && userDoc.data() != null) {
@@ -88,7 +88,7 @@ class GroupsRemoteDataSourceImpl implements GroupsRemoteDataSource {
     String myUid = FirebaseAuth.instance.currentUser!.uid;
 
     var querySnapshot =
-        await FirebaseFirestore.instance.collection("users").get();
+        await FirebaseFirestore.instance.collection("directory").get();
 
     List<Map<String, dynamic>> usersList = [];
 

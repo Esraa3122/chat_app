@@ -1,3 +1,4 @@
+import 'package:chat_app/features/sign_up/data/data_sources/profile_store.dart';
 import 'package:chat_app/core/services/google_sign_in_service.dart';
 import 'package:chat_app/features/sign_up/data/models/user_model.dart';
 import 'package:chat_app/injection_container.dart';
@@ -39,14 +40,20 @@ class SignUpRemoteDataSourceImpl extends SignUpRemoteDataSource {
         birthday: '',
         profilePicUrl: null);
 
-    if (userCredential.user != null) {
-      await FirebaseFirestore.instance
-          .collection('users')
-          .doc(userModel.uid)
-          .set({
-        ...userModel.toJson(),
-        'createdAt': DateTime.now(),
-      });
+    try {
+      await ProfileStore(FirebaseFirestore.instance).save(userModel, create: true);
+    } on FirebaseException catch (error) {
+      // A rejected first write leaves an unusable new Auth account.
+      if (error.code == 'permission-denied') {
+        try {
+          await userCredential.user!.delete();
+        } on FirebaseAuthException {
+          await FirebaseAuth.instance.signOut();
+        }
+      } else {
+        await FirebaseAuth.instance.signOut();
+      }
+      rethrow;
     }
     return userModel;
   }
@@ -91,11 +98,7 @@ class SignUpRemoteDataSourceImpl extends SignUpRemoteDataSource {
         profilePicUrl: firebaseUser.photoURL ?? googleUser.photoUrl,
       );
 
-      await userDocRef.set({
-        ...userModel.toJson(),
-        'createdAt': FieldValue.serverTimestamp(),
-      });
-
+      await ProfileStore(FirebaseFirestore.instance).save(userModel, create: true);
       return userModel;
     } else {
       return UserModel.fromJson(userDoc.data()!);
