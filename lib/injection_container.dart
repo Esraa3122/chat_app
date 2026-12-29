@@ -327,7 +327,7 @@ Future<void> getItInit() async {
   getIt.registerLazySingleton<MessageGroupsRemoteDataSource>(
       () => MessageGroupsRemoteDataSourceImpl());
   getIt.registerLazySingleton<UploadImageRemoteDataSource>(
-      () => UploadImageRemoteDataSourceImpl(image: getIt()));
+      () => UploadImageRemoteDataSourceImpl());
   getIt.registerLazySingleton<SocialRemoteDataSource>(
       () => SocialRemoteDataSourceImpl(locationService: getIt()));
   getIt.registerLazySingleton<CommentsRemoteDataSource>(
@@ -375,5 +375,5 @@ Future<void> getItInit() async {
       ));
   getIt.registerLazySingleton(() => Dio());
 
-  await getIt<GoogleSignInService>().initialize();
+
 }

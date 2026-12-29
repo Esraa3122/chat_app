@@ -8,7 +8,6 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'app.dart';
 import 'core/error/firebase_error_logger.dart';
 import 'core/observers/bloc_observer.dart';
-import 'firebase_options.dart';
 import 'injection_container.dart';
 
 Future<void> _syncAuthSession() async {
@@ -33,10 +32,11 @@ Future<void> _syncAuthSession() async {
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+  // Android reads the package-specific google-services.json through Gradle.
+  await Firebase.initializeApp();
   await ScreenUtil.ensureScreenSize();
   Bloc.observer = MyBlocObserver();
-  EasyLocalization.ensureInitialized();
+  await EasyLocalization.ensureInitialized();
   await getItInit();
   await _syncAuthSession();
 

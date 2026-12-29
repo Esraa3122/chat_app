@@ -1,3 +1,4 @@
+import 'package:chat_app/core/services/google_sign_in_service.dart';
 import 'package:chat_app/core/app_constants/context_ext.dart';
 import 'package:chat_app/core/enum/alert_enum.dart';
 import 'package:chat_app/core/services/alert_service.dart';
@@ -98,13 +99,15 @@ class _SignupScreenState extends State<SignupScreen> {
                       ),
                     ),
                     SizedBox(height: 30.h),
-                    const CustomFadeInDown(
-                      duration: 300,
-                      child: GoogleSignInButton(),
-                    ),
-                    SizedBox(height: 30.h),
-                    const DividerSignUp(),
-                    SizedBox(height: 30.h),
+                    if (GoogleSignInService.enabled) ...[
+                      const CustomFadeInDown(
+                        duration: 300,
+                        child: GoogleSignInButton(),
+                      ),
+                      SizedBox(height: 30.h),
+                      const DividerSignUp(),
+                      SizedBox(height: 30.h),
+                    ],
                     CustomFadeInLeft(
                       duration: 300,
                       child: FormSignUp(

@@ -1,25 +1,15 @@
-import 'dart:io';
 import 'package:dio/dio.dart';
-import 'package:dio/io.dart';
 import 'package:pretty_dio_logger/pretty_dio_logger.dart';
 import '../../injection_container.dart';
 import '../error/exceptions.dart';
 import 'api_consumer.dart';
 import 'app_interceptors.dart';
-import 'end_points.dart';
 
 class DioConsumer implements ApiConsumer {
   final Dio client;
 
   DioConsumer({required this.client}) {
-    (client.httpClientAdapter as IOHttpClientAdapter).createHttpClient = () {
-      final HttpClient client = HttpClient();
-      client.badCertificateCallback = (X509Certificate cert, String host, int port) => true;
-      return client;
-    };
-
     client.options
-      ..baseUrl = EndPoints.baseUrl
       ..responseType = ResponseType.json
       ..followRedirects = false
       ..contentType = Headers.jsonContentType;

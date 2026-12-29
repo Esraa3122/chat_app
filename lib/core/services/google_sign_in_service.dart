@@ -1,30 +1,19 @@
-import 'dart:io' show Platform;
-
-import 'package:flutter/foundation.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 
 class GoogleSignInService {
   bool _initialized = false;
 
-  static const String _iosClientId =
-      '72690865509-fp129bihah1sh4raiu1uq3e3nae7hmm5.apps.googleusercontent.com';
-  static const String _serverClientId =
-      '72690865509-j798ohl0icd3upj89c6fgtjbf0mnqumr.apps.googleusercontent.com';
+  // Enable only for builds with a registered OAuth client and signing certificate.
+  static const enabled = bool.fromEnvironment('GOOGLE_SIGN_IN');
 
   Future<void> initialize() async {
-    if (_initialized) return;
-    String? clientId;
-    if (!kIsWeb && Platform.isIOS) {
-      clientId = _iosClientId;
-    }
-    await GoogleSignIn.instance.initialize(
-      clientId: clientId,
-      serverClientId: _serverClientId,
-    );
+    if (!enabled || _initialized) return;
+    await GoogleSignIn.instance.initialize();
     _initialized = true;
   }
 
   Future<GoogleSignInAccount?> signIn() async {
+    if (!enabled) return null;
     await initialize();
     try {
       if (!GoogleSignIn.instance.supportsAuthenticate()) {
@@ -47,6 +36,7 @@ class GoogleSignInService {
   }
 
   Future<void> signOut() async {
+    if (!enabled) return;
     await initialize();
     try {
       await GoogleSignIn.instance.signOut();

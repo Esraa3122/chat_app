@@ -23,6 +23,7 @@ class ProductRemoteDataSourceImpl implements ProductRemoteDataSource {
           .set(product.toJson());
     } catch (e, stackTrace) {
       printFirebaseError(e, stackTrace);
+      rethrow;
     }
   }
 
@@ -45,6 +46,7 @@ class ProductRemoteDataSourceImpl implements ProductRemoteDataSource {
       await FirebaseFirestore.instance.collection('products').doc(postId).delete();
     } catch (e, stackTrace) {
       printFirebaseError(e, stackTrace);
+      rethrow;
     }
   }
   
@@ -66,6 +68,7 @@ class ProductRemoteDataSourceImpl implements ProductRemoteDataSource {
       }
     } catch (e, stackTrace) {
       printFirebaseError(e, stackTrace);
+      rethrow;
     }
   }
   
@@ -78,6 +81,7 @@ class ProductRemoteDataSourceImpl implements ProductRemoteDataSource {
           .update(post.toJson());
     } catch (e, stackTrace) {
       printFirebaseError(e, stackTrace);
+      rethrow;
     }
   }
 }

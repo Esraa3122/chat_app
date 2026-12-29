@@ -27,6 +27,7 @@ class SocialRemoteDataSourceImpl implements SocialRemoteDataSource {
           .set(post.toJson());
     } catch (e, stackTrace) {
       printFirebaseError(e, stackTrace);
+      rethrow;
     }
   }
 
@@ -49,6 +50,7 @@ class SocialRemoteDataSourceImpl implements SocialRemoteDataSource {
       await FirebaseFirestore.instance.collection('posts').doc(postId).delete();
     } catch (e, stackTrace) {
       printFirebaseError(e, stackTrace);
+      rethrow;
     }
   }
 
@@ -81,6 +83,7 @@ class SocialRemoteDataSourceImpl implements SocialRemoteDataSource {
       }
     } catch (e, stackTrace) {
       printFirebaseError(e, stackTrace);
+      rethrow;
     }
   }
 
@@ -93,6 +96,7 @@ class SocialRemoteDataSourceImpl implements SocialRemoteDataSource {
           .update(post.toJson());
     } catch (e, stackTrace) {
       printFirebaseError(e, stackTrace);
+      rethrow;
     }
   }
 }

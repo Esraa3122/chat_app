@@ -1,4 +1,4 @@
-package com.igentech.chatapp
+package com.esraamosad.echat
 
 import io.flutter.embedding.android.FlutterActivity
 

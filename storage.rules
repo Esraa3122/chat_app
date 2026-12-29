@@ -1,0 +1,12 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /photos/{owner}/{file} {
+      // Only the uploader can request a share URL. Treat download links as sensitive.
+      allow get, delete: if request.auth != null && request.auth.uid == owner;
+      allow create: if request.auth != null && request.auth.uid == owner
+        && request.resource.size <= 10 * 1024 * 1024
+        && request.resource.contentType.matches('image/(jpeg|png|webp)');
+    }
+  }
+}

@@ -1,59 +1,26 @@
 {
   "project_info": {
-    "project_number": "72690865509",
-    "project_id": "chat-app-fddbf",
-    "storage_bucket": "chat-app-fddbf.firebasestorage.app"
+    "project_number": "896533594906",
+    "project_id": "e-chat-39718",
+    "storage_bucket": "e-chat-39718.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:72690865509:android:8db2f959d94fe53a25fd8c",
+        "mobilesdk_app_id": "1:896533594906:android:60cad2bcb041296dcca2a3",
         "android_client_info": {
-          "package_name": "com.igentech.chatapp"
+          "package_name": "com.esraamosad.echat"
         }
       },
-      "oauth_client": [
-        {
-          "client_id": "72690865509-653pv42a6jkr8plqr9qb8dm6oonbv5aq.apps.googleusercontent.com",
-          "client_type": 1,
-          "android_info": {
-            "package_name": "com.igentech.chatapp",
-            "certificate_hash": "1a14277ea08d9883106e7ae1f06dae89885de489"
-          }
-        },
-        {
-          "client_id": "72690865509-jfsv2pjenjl6ispaip5e9fqtl1pl1hkq.apps.googleusercontent.com",
-          "client_type": 1,
-          "android_info": {
-            "package_name": "com.igentech.chatapp",
-            "certificate_hash": "ecb50d8abd1fd505c209bd97c593c1986834ff8b"
-          }
-        },
-        {
-          "client_id": "72690865509-j798ohl0icd3upj89c6fgtjbf0mnqumr.apps.googleusercontent.com",
-          "client_type": 3
-        }
-      ],
+      "oauth_client": [],
       "api_key": [
         {
-          "current_key": "AIzaSyA2b2k4WppMI3fEMJ4yni8_ddeaLvTt8_Q"
+          "current_key": "AIzaSyApOMJtpBYFhQpdHD6z5IoqvsYsRQD3qMI"
         }
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": [
-            {
-              "client_id": "72690865509-j798ohl0icd3upj89c6fgtjbf0mnqumr.apps.googleusercontent.com",
-              "client_type": 3
-            },
-            {
-              "client_id": "72690865509-fp129bihah1sh4raiu1uq3e3nae7hmm5.apps.googleusercontent.com",
-              "client_type": 2,
-              "ios_info": {
-                "bundle_id": "com.igentech.chatapp"
-              }
-            }
-          ]
+          "other_platform_oauth_client": []
         }
       }
     }
