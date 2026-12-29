@@ -1,11 +1,16 @@
-import 'package:chat_app/core/utils/app_colors.dart';
+import 'package:chat_app/core/app_constants/context_ext.dart';
 import 'package:chat_app/core/utils/font_details.dart';
 import 'package:chat_app/shared_widgets/custom_text.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class BuildMenuDrawarItem extends StatelessWidget {
-  const BuildMenuDrawarItem({super.key, required this.icon, required this.title, required this.iconColor, required this.onTap});
+  const BuildMenuDrawarItem(
+      {super.key,
+      required this.icon,
+      required this.title,
+      required this.iconColor,
+      required this.onTap});
 
   final IconData icon;
   final String title;
@@ -30,7 +35,7 @@ class BuildMenuDrawarItem extends StatelessWidget {
               Container(
                 padding: EdgeInsets.all(10.r),
                 decoration: BoxDecoration(
-                  color: iconColor.withOpacity(0.1),
+                  color: iconColor.withValues(alpha: .12),
                   borderRadius: BorderRadius.circular(12.r),
                 ),
                 child: Icon(icon, color: iconColor, size: 22.sp),
@@ -40,9 +45,9 @@ class BuildMenuDrawarItem extends StatelessWidget {
                 child: CustomTextWidget(
                   text: title,
                   textStyle: TextStyle(
-                    fontSize: FontDetails.fontSizeM,
+                    fontSize: 16.sp.clamp(14, 18),
                     fontWeight: FontDetails.boldFontWeight,
-                    color: ColorsLight.mainTextColor,
+                    color: context.color.textColor,
                   ),
                 ),
               ),

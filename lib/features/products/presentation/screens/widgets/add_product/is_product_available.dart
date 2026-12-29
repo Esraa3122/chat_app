@@ -1,50 +1,36 @@
+import 'package:chat_app/core/app_constants/context_ext.dart';
 import 'package:chat_app/core/utils/app_colors.dart';
-import 'package:chat_app/core/utils/font_details.dart';
-import 'package:chat_app/features/products/presentation/manager/add_cubit/product_cubit.dart';
-import 'package:chat_app/shared_widgets/custom_text.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:chat_app/features/products/presentation/manager/add_cubit/product_cubit.dart';
 
 class IsProductAvailable extends StatelessWidget {
-  const IsProductAvailable({
-    super.key,
-    required this.cubit,
-  });
-
   final ProductCubit cubit;
+  const IsProductAvailable({super.key, required this.cubit});
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding:
-          EdgeInsets.symmetric(horizontal: 10.w, vertical: 5.h),
-      decoration: BoxDecoration(
-        color: ColorsLight.mainTextColor.withOpacity(0.05),
-        borderRadius: BorderRadius.circular(15.r),
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          CustomTextWidget(
-            text: cubit.isAvailable
-                ? "product_available".tr()
-                : "product_sold_out".tr(),
-            textStyle: TextStyle(
-              fontSize: FontDetails.fontSizeM,
-              fontWeight: FontDetails.boldFontWeight,
-              color:
-                  cubit.isAvailable ? ColorsLight.green : ColorsLight.red,
-            ),
-          ),
-          Switch(
-            value: cubit.isAvailable,
-            activeColor: ColorsLight.green,
-            onChanged: (value) =>
-                cubit.toggleAvailability(value),
-          ),
-        ],
-      ),
-    );
+    final available = cubit.isAvailable;
+    return Row(children: [
+      Icon(
+          available
+              ? Icons.check_circle_outline_rounded
+              : Icons.remove_circle_outline_rounded,
+          color: available ? const Color(0xff1BA576) : Colors.redAccent,
+          size: 21),
+      const SizedBox(width: 9),
+      Expanded(
+          child: Text(
+              (available ? 'product_available' : 'product_sold_out').tr(),
+              style: TextStyle(
+                  fontSize: 15,
+                  color: context.color.textColor,
+                  fontWeight: FontWeight.w600))),
+      Switch(
+          value: available,
+          onChanged: cubit.toggleAvailability,
+          activeTrackColor: ColorsDark.bublechat,
+          activeThumbColor: Colors.white),
+    ]);
   }
 }

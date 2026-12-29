@@ -21,24 +21,21 @@ class ProductSliverAppBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SliverAppBar(
-      expandedHeight: 400.w,
+      expandedHeight: 350.w.clamp(240, 440),
       backgroundColor: context.color.mainColor,
       elevation: 0,
       pinned: true,
-      leadingWidth: 70.w,
-      leading: Padding(
-        padding: EdgeInsets.only(left: 20.w, top: 10.h, bottom: 10.h),
-        child: CircleButton(
-          icon: Icons.arrow_back,
-          onTap: () => Navigator.pop(context),
-        ),
+      leadingWidth: 64,
+      leading: CircleButton(
+        icon: Icons.arrow_back_ios_new_rounded,
+        onTap: () => Navigator.pop(context),
       ),
       actions: [
         if (isOwner)
           Padding(
             padding: EdgeInsets.only(right: 20.w, top: 10.h, bottom: 10.h),
             child: PopupMenuButton<String>(
-              offset: Offset(0, 45.h), 
+              offset: Offset(0, 45.h),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(12.r),
               ),
@@ -70,12 +67,11 @@ class ProductSliverAppBar extends StatelessWidget {
                 width: 40.w,
                 height: 40.w,
                 decoration: BoxDecoration(
-                  color: context.color.mainColor, 
+                  color: context.color.mainColor,
                   shape: BoxShape.circle,
                 ),
                 child: Icon(Icons.more_vert,
-                    color: context.color.textColor, 
-                    size: 20.sp),
+                    color: context.color.textColor, size: 20.sp),
               ),
             ),
           ),
@@ -84,7 +80,7 @@ class ProductSliverAppBar extends StatelessWidget {
         background: SafeArea(
           child: ClipRRect(
             child: Container(
-              color: ColorsLight.mainTextColor.withOpacity(0.2),
+              color: context.color.chatBackgroundColor,
               child: CachedNetworkImage(
                 imageUrl: productEntity.productImage,
                 fit: BoxFit.contain,

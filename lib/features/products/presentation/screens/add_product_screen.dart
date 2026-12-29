@@ -11,11 +11,10 @@ import 'package:chat_app/features/products/presentation/screens/widgets/add_prod
 import 'package:chat_app/features/products/presentation/screens/widgets/add_product/multi_image_picker_add_product_screen.dart';
 import 'package:chat_app/features/products/presentation/screens/widgets/add_product/product_image_picker_add_product_screen.dart';
 import 'package:chat_app/features/products/presentation/screens/widgets/add_product/product_section_title_add_product_screen.dart';
-import 'package:chat_app/shared_widgets/custom_text_form_field.dart';
+import 'package:chat_app/features/products/presentation/screens/widgets/add_product/product_editor_fields.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 
@@ -36,152 +35,139 @@ class _AddProductScreenState extends State<AddProductScreen> {
     context.read<ProductCubit>().initEditData(widget.productToEdit);
   }
 
+  void _save(ProductCubit cubit) {
+    if (!cubit.formKey.currentState!.validate()) return;
+    if (cubit.uploadedImageUrl == null && !isEditMode) {
+      AlertService().showAlert(
+        context: context,
+        subtitle: 'please_upload_product_image'.tr(),
+        status: AlertStatus.error,
+      );
+      return;
+    }
+    if (isEditMode) {
+      cubit.updateCurrentProduct(widget.productToEdit!);
+    } else {
+      cubit.createNewProduct();
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: context.color.mainColor,
-      appBar: appBarAddProductScreen(
-        context,
-        isEditMode ? "edit_product".tr() : "add_product".tr(),
-      ),
-      body: SafeArea(
-        child: SingleChildScrollView(
-          physics: const BouncingScrollPhysics(),
-          padding: EdgeInsets.all(20.r),
-          child: BlocConsumer<ProductCubit, ProductState>(
-            listener: (context, state) {
-              if (state is ProductActionSuccess) {
-                GoRouter.of(context).pop(context);
-                AlertService().showAlert(
-                    context: context,
-                    subtitle: state.message,
-                    status: AlertStatus.success);
-              } else if (state is ProductError) {
-                AlertService().showAlert(
-                    context: context,
-                    subtitle: state.message,
-                    status: AlertStatus.error);
-              }
-            },
-            builder: (context, state) {
-              final cubit = context.read<ProductCubit>();
-              // final currentUser = context.read<ProfileCubit>().currentUser;
-              return Form(
-                key: cubit.formKey,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    SizedBox(height: 25.h),
-                    ProductImagePickerAddProductScreen(
-                      onTap: state is ProductMainImageUploading
-                          ? null
-                          : () async {
-                              final image = await PickImageUtils()
-                                  .pickImage(ImageSource.gallery);
-                              if (image != null) {
-                                cubit.uploadSelectedImage(image);
-                              }
-                            },
-                      icon: state is ProductMainImageUploading
-                          ? Icons.cloud_upload_outlined
-                          : (cubit.selectedImage != null ||
-                                  cubit.uploadedImageUrl != null)
-                              ? Icons.check_circle
-                              : Icons.image_outlined,
-                      text: state is ProductMainImageUploading
-                          ? "uploading".tr()
-                          : (cubit.selectedImage != null ||
-                                  cubit.uploadedImageUrl != null)
-                              ? "image_selected".tr()
-                              : "upload_product_image".tr(),
-                    ),
-                    SizedBox(height: 20.h),
-                    ProductSectionTitleAddProductScreen(
-                        title: "additional_images".tr()),
-                    SizedBox(height: 8.h),
-                    const MultiImagePickerAddProductScreen(),
-                    SizedBox(height: 25.h),
-                    IsProductAvailable(cubit: cubit),
-                    SizedBox(height: 25.h),
-                    ProductSectionTitleAddProductScreen(
-                        title: "product_title".tr()),
-                    SizedBox(height: 8.h),
-                    CustomTextFormFieldWidget(
-                      hint: "enter_product_name".tr(),
-                      validator: (value) =>
-                          value!.isEmpty ? "title_is_required".tr() : null,
-                      controller: cubit.titleController,
-                      withBorders: true,
-                      fillColor: ColorsLight.mainTextColor.withOpacity(0.1),
-                    ),
-                    SizedBox(height: 20.h),
-                    ProductSectionTitleAddProductScreen(title: "type".tr()),
-                    SizedBox(height: 8.h),
-                    CustomTextFormFieldWidget(
-                      hint: "e_g_mens_printed_Pullover_Hoodie".tr(),
-                      validator: (value) =>
-                          value!.isEmpty ? "type_is_required".tr() : null,
-                      controller: cubit.subTitleController,
-                      withBorders: true,
-                      fillColor: ColorsLight.mainTextColor.withOpacity(0.1),
-                    ),
-                    SizedBox(height: 20.h),
-                    ProductSectionTitleAddProductScreen(title: "price".tr()),
-                    SizedBox(height: 8.h),
-                    CustomTextFormFieldWidget(
-                      hint: "0.00",
-                      validator: (value) =>
-                          value!.isEmpty ? "price_is_required".tr() : null,
-                      controller: cubit.priceController,
-                      textInputType: TextInputType.number,
-                      withBorders: true,
-                      fillColor: ColorsLight.mainTextColor.withOpacity(0.1),
-                    ),
-                    SizedBox(height: 20.h),
-                    ProductSectionTitleAddProductScreen(
-                        title: "description".tr()),
-                    SizedBox(height: 8.h),
-                    CustomTextFormFieldWidget(
-                      hint: "write_something_about_the_product".tr(),
-                      validator: (value) => value!.isEmpty
-                          ? "description_is_required".tr()
-                          : null,
-                      controller: cubit.descriptionController,
-                      withBorders: true,
-                      fillColor: ColorsLight.mainTextColor.withOpacity(0.1),
-                    ),
-                    SizedBox(height: 35.h),
-                    AddProductButton(
-                      title:
-                          isEditMode ? "save_changes".tr() : "add_product".tr(),
-                      onPressed: () {
-                        if (cubit.formKey.currentState!.validate()) {
-                          if (cubit.uploadedImageUrl == null && !isEditMode) {
-                            AlertService().showAlert(
-                              context: context,
-                              subtitle: "please_upload_product_image".tr(),
-                              status: AlertStatus.error,
-                            );
-                            return;
-                          }
-
-                          if (isEditMode) {
-                            cubit.updateCurrentProduct(widget.productToEdit!);
-                          } else {
-                            cubit.createNewProduct();
-                          }
-                        }
-                      },
-                      isLoading: state is ProductLoading,
-                    )
-                  ],
-                ),
-              );
-            },
+    final cubit = context.read<ProductCubit>();
+    return BlocConsumer<ProductCubit, ProductState>(
+      listener: (context, state) {
+        if (state is ProductActionSuccess) {
+          GoRouter.of(context).pop();
+          AlertService().showAlert(
+              context: context,
+              subtitle: state.message,
+              status: AlertStatus.success);
+        } else if (state is ProductError) {
+          AlertService().showAlert(
+              context: context,
+              subtitle: state.message,
+              status: AlertStatus.error);
+        }
+      },
+      builder: (context, state) {
+        final uploading = state is ProductMainImageUploading ||
+            state is ProductGalleryImageUploading;
+        final busy = uploading || state is ProductLoading;
+        return Scaffold(
+          backgroundColor: Color.alphaBlend(
+              ColorsDark.bublechat.withValues(alpha: .045),
+              context.color.mainColor!),
+          appBar: appBarAddProductScreen(
+              context, (isEditMode ? 'edit_product' : 'add_product').tr()),
+          bottomNavigationBar: AddProductButton(
+            title: (uploading
+                    ? 'uploading'
+                    : isEditMode
+                        ? 'save_changes'
+                        : 'add_product')
+                .tr(),
+            icon: isEditMode ? Icons.check_rounded : Icons.add_rounded,
+            onPressed: () => _save(cubit),
+            isLoading: busy,
           ),
-        ),
-      ),
+          body: SafeArea(
+            bottom: false,
+            child: SingleChildScrollView(
+              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+              padding: const EdgeInsets.all(16),
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 560),
+                  child: Form(
+                    key: cubit.formKey,
+                    child: Column(children: [
+                      _EditorSection(
+                          title: 'listing_photos'.tr(),
+                          child: AbsorbPointer(
+                            absorbing: busy,
+                            child: Row(children: [
+                              Expanded(
+                                  child: ProductImagePickerAddProductScreen(
+                                url: cubit.uploadedImageUrl,
+                                uploading: state is ProductMainImageUploading,
+                                onTap: () async {
+                                  final image = await PickImageUtils()
+                                      .pickImage(ImageSource.gallery);
+                                  if (mounted && image != null) {
+                                    cubit.uploadSelectedImage(image);
+                                  }
+                                },
+                              )),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                  child: MultiImagePickerAddProductScreen(
+                                      uploading: state
+                                          is ProductGalleryImageUploading)),
+                            ]),
+                          )),
+                      const SizedBox(height: 14),
+                      _EditorSection(
+                          title: 'listing_info'.tr(),
+                          child: Column(children: [
+                            const ProductEditorFields(),
+                            const SizedBox(height: 10),
+                            AbsorbPointer(
+                                absorbing: busy,
+                                child: IsProductAvailable(cubit: cubit)),
+                          ])),
+                    ]),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+      },
     );
   }
 }
 
+class _EditorSection extends StatelessWidget {
+  final String title;
+  final Widget child;
+  const _EditorSection({required this.title, required this.child});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: context.color.mainColor,
+        borderRadius: BorderRadius.circular(20),
+        border:
+            Border.all(color: context.color.textColor!.withValues(alpha: .07)),
+      ),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        ProductSectionTitleAddProductScreen(title: title),
+        const SizedBox(height: 16),
+        child,
+      ]),
+    );
+  }
+}

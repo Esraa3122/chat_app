@@ -24,18 +24,16 @@ class ProductDetailsScreen extends StatelessWidget {
     return BlocListener<ProductCubit, ProductState>(
       listener: (context, state) {
         if (state is ProductActionSuccess) {
-          if (context.mounted) Navigator.pop(context); 
+          if (context.mounted) Navigator.pop(context);
           AlertService().showAlert(
-            context: context, 
-            subtitle: state.message, 
-            status: AlertStatus.success
-          );
+              context: context,
+              subtitle: state.message,
+              status: AlertStatus.success);
         } else if (state is ProductError) {
           AlertService().showAlert(
-            context: context, 
-            subtitle: state.message, 
-            status: AlertStatus.error
-          );
+              context: context,
+              subtitle: state.message,
+              status: AlertStatus.error);
         }
       },
       child: Scaffold(
@@ -58,12 +56,15 @@ class ProductDetailsScreen extends StatelessWidget {
                   ProductInfoSection(
                     productEntity: productEntity,
                   ),
+                  if (productEntity.productGallaryImage.isNotEmpty) ...[
+                    SizedBox(height: 20.h),
+                    ProductGallerySection(productEntity: productEntity),
+                  ],
                   SizedBox(height: 20.h),
-                  ProductGallerySection(productEntity: productEntity),
-                  SizedBox(height: 20.h),
-                  ProductDescriptionSection(
-                    productEntity: productEntity,
-                  ),
+                  if (productEntity.discription?.trim().isNotEmpty ?? false)
+                    ProductDescriptionSection(
+                      productEntity: productEntity,
+                    ),
                   SizedBox(height: 20.h),
                 ]),
               ),

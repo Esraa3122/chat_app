@@ -1,116 +1,92 @@
-import 'package:cached_network_image/cached_network_image.dart';
-import 'package:chat_app/core/utils/app_colors.dart';
-import 'package:chat_app/features/products/presentation/manager/add_cubit/product_cubit.dart';
+import 'package:chat_app/core/app_constants/context_ext.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:chat_app/features/products/presentation/manager/add_cubit/product_cubit.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:chat_app/features/products/presentation/screens/widgets/add_product/product_image_picker_add_product_screen.dart';
 
 class MultiImagePickerAddProductScreen extends StatelessWidget {
-  const MultiImagePickerAddProductScreen({super.key});
+  final bool uploading;
+  const MultiImagePickerAddProductScreen({super.key, required this.uploading});
 
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<ProductCubit, ProductState>(
-      builder: (context, state) {
-        final cubit = context.read<ProductCubit>();
-        return SizedBox(
-          height: 80.h,
-          child: ListView(
-            scrollDirection: Axis.horizontal,
-            physics: const BouncingScrollPhysics(),
-            children: [
-              GestureDetector(
-                onTap: () {
-                  cubit.pickAndUploadGalleryImages();
-                },
-                child: Container(
-                  width: 80.w,
-                  height: 80.h,
-                  margin: EdgeInsets.only(right: 15.w),
-                  decoration: BoxDecoration(
-                    color: ColorsLight.mainTextColor.withOpacity(0.3),
-                    borderRadius: BorderRadius.circular(15.r),
-                    border: Border.all(
-                        color: Colors.grey.shade300, style: BorderStyle.solid),
+    final cubit = context.read<ProductCubit>();
+    final images = cubit.uploudedGallaryImages;
+    return SizedBox(
+      height: 118,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          if (images.isNotEmpty) ...[
+            SizedBox(
+                height: 60,
+                child: ListView.separated(
+                  scrollDirection: Axis.horizontal,
+                  separatorBuilder: (_, index) => const SizedBox(width: 8),
+                  itemCount: images.length,
+                  itemBuilder: (context, index) => ClipRRect(
+                    borderRadius: BorderRadius.circular(12),
+                    child: SizedBox.square(
+                        dimension: 60,
+                        child: Stack(fit: StackFit.expand, children: [
+                          EditorPhoto(url: images[index]),
+                          PositionedDirectional(
+                              top: 0,
+                              end: 0,
+                              child: IconButton(
+                                tooltip: 'listing_remove'.tr(),
+                                style: IconButton.styleFrom(
+                                    backgroundColor: Colors.black54,
+                                    minimumSize: const Size.square(26),
+                                    padding: EdgeInsets.zero,
+                                    tapTargetSize:
+                                        MaterialTapTargetSize.shrinkWrap),
+                                onPressed: () =>
+                                    cubit.removeGalleryImage(images[index]),
+                                icon: const Icon(Icons.close_rounded,
+                                    color: Colors.white, size: 16),
+                              )),
+                        ])),
                   ),
-                  child:
-                      const Icon(Icons.add, color: ColorsLight.mainTextColor),
-                ),
-              ),
-              ...cubit.uploudedGallaryImages.map((imageUrl) {
-                return Container(
-                  width: 80.w,
-                  height: 80.h,
-                  margin: EdgeInsets.only(right: 10.w),
-                  decoration: BoxDecoration(
-                    color: Colors.grey.shade200,
-                    borderRadius: BorderRadius.circular(15.r),
-                  ),
-                  child: Stack(
-                    fit: StackFit.expand,
-                    children: [
-                      ClipRRect(
-                        borderRadius: BorderRadius.circular(15.r),
-                        child: CachedNetworkImage(
-                          imageUrl: imageUrl,
-                          fit: BoxFit.cover,
-                          placeholder: (context, url) => const Center(
-                            child: SizedBox(
-                              width: 20,
-                              height: 20,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2,
-                                color: ColorsDark.blueLight1,
-                              ),
-                            ),
-                          ),
-                          errorWidget: (context, url, error) => const Center(
-                            child: Icon(
-                              Icons.photo_size_select_actual_outlined,
-                              size: 30,
-                              color: ColorsLight.mainTextColor,
-                            ),
-                          ),
-                        ),
-                      ),
-                      Positioned(
-                        top: 4.h,
-                        right: 4.w,
-                        child: GestureDetector(
-                          onTap: () {
-                            cubit.removeGalleryImage(imageUrl);
-                          },
-                          child: Container(
-                            padding: EdgeInsets.all(4.r),
-                            decoration: const BoxDecoration(
-                              color: Colors.black54,
-                              shape: BoxShape.circle,
-                            ),
-                            child: Icon(
-                              Icons.close,
-                              size: 14.sp,
-                              color: Colors.white,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                );
-              }).toList(),
-              if (state is ProductGalleryImageUploading)
-                Container(
-                  width: 80.w,
-                  height: 80.h,
-                  alignment: Alignment.center,
-                  child: const CircularProgressIndicator(
-                    color: ColorsDark.blueLight1,
-                  ),
-                ),
-            ],
-          ),
-        );
-      },
+                )),
+            const SizedBox(height: 8),
+          ],
+          Expanded(
+              child: Material(
+            borderRadius: BorderRadius.circular(15),
+            color: context.color.chatBackgroundColor,
+            child: InkWell(
+              borderRadius: BorderRadius.circular(15),
+              onTap: cubit.pickAndUploadGalleryImages,
+              child: Center(
+                  child: uploading
+                      ? const SizedBox.square(
+                          dimension: 22,
+                          child: CircularProgressIndicator(strokeWidth: 2))
+                      : Flex(
+                          direction:
+                              images.isEmpty ? Axis.vertical : Axis.horizontal,
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(Icons.add_photo_alternate_outlined,
+                                size: images.isEmpty ? 28 : 20,
+                                color: context.color.textColor),
+                            const SizedBox(width: 6, height: 8),
+                            Flexible(
+                                child: Text('listing_gallery'.tr(),
+                                    textAlign: TextAlign.center,
+                                    style: TextStyle(
+                                        color: context.color.textColor,
+                                        fontWeight: FontWeight.w600,
+                                        fontSize: 13))),
+                          ],
+                        )),
+            ),
+          )),
+        ],
+      ),
     );
   }
 }

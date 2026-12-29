@@ -1,27 +1,28 @@
 import 'package:chat_app/core/app_constants/context_ext.dart';
-import 'package:chat_app/core/utils/app_colors.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class CircleButtonAppBarProductsScreen extends StatelessWidget {
   final IconData icon;
   final VoidCallback onTap;
-  
-  const CircleButtonAppBarProductsScreen({super.key, required this.icon, required this.onTap});
+  final String? tooltip;
+  const CircleButtonAppBarProductsScreen(
+      {super.key, required this.icon, required this.onTap, this.tooltip});
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(50.r),
-      child: Container(
-        margin: EdgeInsets.symmetric(horizontal: 6.w),
-        padding: EdgeInsets.all(12.r),
-        decoration: BoxDecoration(
-          color: ColorsLight.mainTextColor.withOpacity(0.2),
-          shape: BoxShape.circle,
+    return Center(
+      widthFactor: 1,
+      child: IconButton(
+        tooltip: tooltip,
+        onPressed: onTap,
+        style: IconButton.styleFrom(
+          padding: EdgeInsets.zero,
+          minimumSize: const Size.square(34),
+          fixedSize: const Size.square(34),
+          tapTargetSize: MaterialTapTargetSize.padded,
+          backgroundColor: context.color.chatBackgroundColor,
         ),
-        child: Icon(icon, color: context.color.textColor),
+        icon: Icon(icon, color: context.color.textColor, size: 18),
       ),
     );
   }

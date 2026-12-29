@@ -1,5 +1,4 @@
 import 'package:chat_app/config/routes/app_routes.dart';
-import 'package:chat_app/core/app_constants/context_ext.dart';
 import 'package:chat_app/core/utils/app_colors.dart';
 import 'package:chat_app/core/utils/font_details.dart';
 import 'package:chat_app/features/message/presentation/manager/message_cubit/message_cubit.dart';
@@ -20,71 +19,49 @@ class ProductDetailsScreenBottomCartSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      color: context.color.mainColor,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Padding(
-            padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 15.h),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    CustomTextWidget(
-                        text: "total_price".tr(),
-                        textStyle: TextStyle(
-                            fontWeight: FontDetails.boldFontWeight,
-                            color: context.color.textColor,
-                            fontSize: FontDetails.fontSizeM)),
-                  ],
-                ),
-                CustomTextWidget(
-                  text: productEntity.price,
-                  textStyle: TextStyle(
-                      fontWeight: FontDetails.boldFontWeight,
-                      color: context.color.textColor,
-                      fontSize: 18.sp),
-                ),
-              ],
-            ),
-          ),
-          SizedBox(
-            width: double.infinity,
-            height: 65.h,
-            child: CustomLinearButton(
-              radius: 0,
-              onPressed: () async {
-                List<String> members = [currentUserId, productEntity.userId]
-                  ..sort((a, b) => a.compareTo(b));
-                String finalRoomId = members.join();
+    return SafeArea(
+      top: false,
+      child: Padding(
+        padding: EdgeInsets.symmetric(horizontal: 18.w, vertical: 12),
+        child: SizedBox(
+          width: double.infinity,
+          height: 54,
+          child: CustomLinearButton(
+            radius: 16,
+            onPressed: () async {
+              List<String> members = [currentUserId, productEntity.userId]
+                ..sort((a, b) => a.compareTo(b));
+              String finalRoomId = members.join();
 
-                final messageCubit = getIt<MessageCubit>();
-                await messageCubit.sendProductsMessage(
-                  roomId: finalRoomId,
-                  friendId: productEntity.userId,
-                  product: productEntity,
-                );
+              final messageCubit = getIt<MessageCubit>();
+              await messageCubit.sendProductsMessage(
+                roomId: finalRoomId,
+                friendId: productEntity.userId,
+                product: productEntity,
+              );
 
-                if (context.mounted) {
-                  GoRouter.of(context).push(AppRoutes.message, extra: {
-                    'roomId': finalRoomId,
-                    'friendId': productEntity.userId,
-                  });
-                }
-              },
-              child: CustomTextWidget(
-                text: "chat_with_me".tr(),
+              if (context.mounted) {
+                GoRouter.of(context).push(AppRoutes.message, extra: {
+                  'roomId': finalRoomId,
+                  'friendId': productEntity.userId,
+                });
+              }
+            },
+            child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+              const Icon(Icons.chat_bubble_outline_rounded,
+                  color: ColorsDark.white, size: 20),
+              const SizedBox(width: 10),
+              Flexible(
+                  child: CustomTextWidget(
+                text: 'chat_with_me'.tr(),
                 textStyle: TextStyle(
                     color: ColorsDark.white,
                     fontSize: FontDetails.fontSizeM,
                     fontWeight: FontDetails.boldFontWeight),
-              ),
-            ),
+              )),
+            ]),
           ),
-        ],
+        ),
       ),
     );
   }

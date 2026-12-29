@@ -12,8 +12,8 @@ class ProductSectionTitleAddProductScreen extends StatelessWidget {
     return CustomTextWidget(
       text: title,
       textStyle: TextStyle(
-          fontSize: FontDetails.fontSizeS,
-          fontWeight: FontDetails.blackFontWeight,
+          fontSize: 17,
+          fontWeight: FontDetails.boldFontWeight,
           color: context.color.textColor),
     );
   }

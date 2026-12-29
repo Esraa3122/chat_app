@@ -1,100 +1,120 @@
 import 'package:chat_app/core/app_constants/context_ext.dart';
 import 'package:chat_app/core/utils/app_colors.dart';
 import 'package:chat_app/core/utils/font_details.dart';
-import 'package:chat_app/features/products/domain/entities/product_entity.dart';
-import 'package:chat_app/features/products/presentation/manager/add_cubit/product_cubit.dart';
-import 'package:chat_app/features/products/presentation/screens/widgets/products/image_product_card.dart';
 import 'package:chat_app/shared_widgets/custom_text.dart';
 import 'package:easy_localization/easy_localization.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:chat_app/features/products/presentation/manager/add_cubit/product_cubit.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:chat_app/features/products/domain/entities/product_entity.dart';
+import 'package:chat_app/features/products/presentation/screens/widgets/products/image_product_card.dart';
 
 class ProductCard extends StatelessWidget {
   final ProductEntity productEntity;
-  const ProductCard({super.key, required this.productEntity});
+  final String currentUserId;
+  const ProductCard(
+      {super.key, required this.productEntity, required this.currentUserId});
 
   @override
   Widget build(BuildContext context) {
-    final currentUserId = FirebaseAuth.instance.currentUser?.uid ?? '';
-    
-    final bool isFav = productEntity.favBy?.contains(currentUserId) ?? false;
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Expanded(
-          child: Stack(
-            children: [
-              ImageProductCard(productEntity: productEntity),
-              
-              if (!productEntity.isAvailable)
-                Positioned(
-                  top: 15.h,
-                  left: 15.w,
-                  child: Container(
-                    padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 5.h),
-                    decoration: BoxDecoration(
-                      color: ColorsLight.red,
-                      borderRadius: BorderRadius.circular(8.r),
-                    ),
-                    child: CustomTextWidget(
-                      text: "sold_out".tr(),
-                      textStyle: TextStyle(
-                        color: ColorsDark.white, 
-                        fontWeight: FontDetails.boldFontWeight,
-                        fontSize: FontDetails.fontSizeXS,
+    final isFav = productEntity.favBy?.contains(currentUserId) ?? false;
+    final isDark = context.color.mainColor == ColorsDark.mainColor;
+    return Container(
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        color: context.color.mainColor,
+        borderRadius: BorderRadius.circular(18),
+        border:
+            Border.all(color: context.color.textColor!.withValues(alpha: .12)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                ImageProductCard(productEntity: productEntity),
+                PositionedDirectional(
+                  top: 4,
+                  end: 4,
+                  child: IconButton(
+                    tooltip: (isFav ? 'market_unsave' : 'market_save').tr(),
+                    style: IconButton.styleFrom(
+                        backgroundColor: Colors.white.withValues(alpha: .94)),
+                    icon: Icon(
+                        isFav
+                            ? Icons.favorite_rounded
+                            : Icons.favorite_border_rounded,
+                        color: isFav ? Colors.red : ColorsDark.black1,
+                        size: 20),
+                    onPressed: () {
+                      if (currentUserId.isNotEmpty) {
+                        context
+                            .read<ProductCubit>()
+                            .toggleLikePost(productEntity, currentUserId);
+                      }
+                    },
+                  ),
+                ),
+                if (!productEntity.isAvailable)
+                  PositionedDirectional(
+                    bottom: 8,
+                    start: 8,
+                    end: 8,
+                    child: Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 10, vertical: 4),
+                        decoration: BoxDecoration(
+                            color: ColorsDark.black2,
+                            borderRadius: BorderRadius.circular(20)),
+                        child: CustomTextWidget(
+                          text: 'sold_out'.tr(),
+                          maxLines: 1,
+                          textStyle: const TextStyle(
+                              fontSize: 12,
+                              color: ColorsDark.white,
+                              fontWeight: FontWeight.bold),
+                        ),
                       ),
                     ),
                   ),
-                ),
-                
-              Positioned(
-                top: 15.h,
-                right: 15.w,
-                child: GestureDetector(
-                  onTap: () {
-                    if (currentUserId.isNotEmpty) {
-                      context.read<ProductCubit>().toggleLikePost(productEntity, currentUserId);
-                    }
-                  },
-                  child: Container(
-                    padding: EdgeInsets.all(4.r), 
-                    color: Colors.transparent,
-                    child: Icon(
-                      isFav ? Icons.favorite : Icons.favorite_border, 
-                      color: isFav ? Colors.red : ColorsLight.hintColor, 
-                      size: 24.sp,
-                    ),
-                  ),
-                ),
-              ),
-            ],
+              ],
+            ),
           ),
-        ),
-        SizedBox(height: 5.h),
-        CustomTextWidget(
-          text: productEntity.productTitle,
-          textStyle: TextStyle(
-            fontWeight: FontDetails.mediumFontWeight,
-            height: 1.2.h,
-            fontSize: FontDetails.fontSizeXS,
-            color: context.color.textColor!.withOpacity(0.8),
-            overflow: TextOverflow.ellipsis,
+          Padding(
+            padding: const EdgeInsets.fromLTRB(12, 10, 12, 0),
+            child: SizedBox(
+                height: MediaQuery.textScalerOf(context).scale(15) * 2.7 + 1,
+                child: Text(productEntity.productTitle,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                        fontSize: 15,
+                        height: 1.35,
+                        fontWeight: FontDetails.mediumFontWeight,
+                        color: context.color.textColor))),
           ),
-          maxLines: 2,
-        ),
-        SizedBox(height: 5.h),
-        CustomTextWidget(
-          text: productEntity.price,
-          textStyle: TextStyle(
-            fontWeight: FontDetails.boldFontWeight,
-            color: context.color.textColor,
-            fontSize: FontDetails.fontSizeM,
+          Padding(
+            padding: const EdgeInsets.fromLTRB(12, 5, 12, 12),
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: AlignmentDirectional.centerStart,
+              child: Text(productEntity.price,
+                  maxLines: 1,
+                  style: TextStyle(
+                      fontSize: 17,
+                      height: 1.25,
+                      fontWeight: FontDetails.boldFontWeight,
+                      color: isDark
+                          ? ColorsDark.blueLight1
+                          : ColorsDark.bublechat)),
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }

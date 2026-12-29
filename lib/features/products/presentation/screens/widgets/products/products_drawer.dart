@@ -31,36 +31,35 @@ class ProductsDrawer extends StatelessWidget {
             color: context.color.mainColor,
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withOpacity(0.05),
+                color: Colors.black.withValues(alpha: .05),
                 blurRadius: 15,
                 spreadRadius: 5,
               )
             ],
           ),
           child: SafeArea(
-            child: Padding(
+            child: SingleChildScrollView(
               padding: EdgeInsets.only(
                   left: 20.w, right: 10.w, top: 20.h, bottom: 20.h),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Align(
-                      alignment: Alignment.topLeft,
+                      alignment: AlignmentDirectional.topStart,
                       child: CircleButtonAppBarProductsScreen(
                         icon: Icons.close,
                         onTap: () => drawerController.close!(),
-                      )
-                      ),
+                      )),
                   SizedBox(height: 20.h),
                   Row(
                     children: [
                       Container(
                         padding: EdgeInsets.all(12.r),
                         decoration: BoxDecoration(
-                          color: ColorsDark.blueLight1,
+                          color: ColorsDark.bublechat,
                           borderRadius: BorderRadius.circular(15.r),
                         ),
-                        child: Icon(Icons.dashboard_customize_rounded,
+                        child: Icon(Icons.storefront_rounded,
                             color: Colors.white, size: 28.sp),
                       ),
                       SizedBox(width: 15.w),
@@ -77,7 +76,8 @@ class ProductsDrawer extends StatelessWidget {
                     ],
                   ),
                   SizedBox(height: 30.h),
-                  Divider(color: Colors.grey.shade200, thickness: 1.5),
+                  Divider(
+                      color: context.color.chatBackgroundColor, thickness: 1),
                   SizedBox(height: 20.h),
                   BuildMenuDrawarItem(
                     icon: Icons.add_box_rounded,

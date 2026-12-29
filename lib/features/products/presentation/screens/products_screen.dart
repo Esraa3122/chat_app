@@ -5,9 +5,8 @@ import 'package:chat_app/features/products/presentation/screens/widgets/products
 import 'package:chat_app/features/products/presentation/screens/widgets/products/product_grid_products_screen.dart';
 import 'package:chat_app/features/products/presentation/screens/widgets/products/products_drawer.dart';
 import 'package:chat_app/features/products/presentation/screens/widgets/products/search_bar_products_screen.dart';
-import 'package:chat_app/features/products/presentation/screens/widgets/products/section_header_products_screen.dart';
 import 'package:chat_app/features/products/presentation/screens/widgets/products/welcome_text_products_screen.dart';
-import 'package:easy_localization/easy_localization.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -39,13 +38,9 @@ class ProductsScreen extends StatelessWidget {
               const SliverToBoxAdapter(
                 child: SearchBarProductsScreen(),
               ),
-              SliverToBoxAdapter(
-                child: SectionHeaderProductsScreen(
-                  title: "new_arrival".tr(),
-                  onViewAll: () {},
-                ),
+              ProductGridProductsScreen(
+                currentUserId: FirebaseAuth.instance.currentUser?.uid ?? '',
               ),
-              const ProductGridProductsScreen(),
             ],
           ),
         ),

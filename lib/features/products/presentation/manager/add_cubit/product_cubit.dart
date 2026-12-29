@@ -39,6 +39,7 @@ class ProductCubit extends Cubit<ProductState> {
   final TextEditingController subTitleController = TextEditingController();
   final AwesomeDrawerBarController appDrawerController = AwesomeDrawerBarController();
   StreamSubscription? _postsSubscription;
+  int _fetchRequest = 0;
   bool isLocationLoading = false;
   Set<String> sentUserIds = {};
 
@@ -88,10 +89,14 @@ class ProductCubit extends Cubit<ProductState> {
   }
 
   Future<void> fetchProduct() async {
+    if (isClosed) return;
     emit(ProductLoading());
+    final request = ++_fetchRequest;
     await _postsSubscription?.cancel();
+    if (isClosed || request != _fetchRequest) return;
     _postsSubscription = getProductUseCase().listen(
       (result) {
+        if (isClosed || request != _fetchRequest) return;
         result.fold(
           (failure) => emit(ProductError(failure.massage)),
           (posts) {
@@ -129,6 +134,7 @@ class ProductCubit extends Cubit<ProductState> {
     );
 
     final result = await addProductUseCase(product: newProduct);
+    if (isClosed) return;
     result.fold(
       (failure) => emit(ProductError(failure.massage)),
       (_) {
@@ -156,6 +162,7 @@ class ProductCubit extends Cubit<ProductState> {
     );
 
     final result = await updateProductUseCase(updatedProduct);
+    if (isClosed) return;
     result.fold(
       (failure) => emit(ProductError(failure.massage)),
       (_) {
@@ -185,6 +192,7 @@ class ProductCubit extends Cubit<ProductState> {
     emit(ProductLoading());
 
     final result = await deleteProductUseCase(postId: postId);
+    if (isClosed) return;
 
     result.fold(
       (failure) => emit(
@@ -223,6 +231,7 @@ class ProductCubit extends Cubit<ProductState> {
       userId: currentUserId,
       isLiked: isfav,
     );
+    if (isClosed) return;
 
     result.fold(
       (failure) {
@@ -237,6 +246,7 @@ class ProductCubit extends Cubit<ProductState> {
     emit(ProductMainImageUploading());
 
     final imageResult = await uploadImageUseCase(image);
+    if (isClosed) return;
     imageResult.fold(
       (failure) => emit(ProductError(failure.massage)),
       (uploadModel) {
@@ -250,12 +260,14 @@ class ProductCubit extends Cubit<ProductState> {
     final ImagePicker picker = ImagePicker();
 
     final List<XFile> images = await picker.pickMultiImage();
+    if (isClosed) return;
 
     if (images.isNotEmpty) {
       emit(ProductGalleryImageUploading());
 
       for (var image in images) {
         final imageResult = await uploadImageUseCase(image);
+        if (isClosed) return;
 
         imageResult.fold(
           (failure) {
