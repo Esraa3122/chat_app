@@ -64,7 +64,8 @@ class ChatsScreen extends StatelessWidget {
               padding: const EdgeInsets.only(top: 8, bottom: 20),
               itemBuilder: (context, index) {
                 final chat = filteredChats[index];
-                final myUid = FirebaseAuth.instance.currentUser!.uid;
+                final myUid = FirebaseAuth.instance.currentUser?.uid;
+                if (myUid == null) return const SizedBox.shrink();
                 final friendId = chat.members?.firstWhere(
                       (id) => id != myUid,
                       orElse: () => "",

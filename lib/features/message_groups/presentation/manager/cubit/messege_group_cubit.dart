@@ -41,6 +41,17 @@ class MessegeGroupCubit extends Cubit<MessegeGroupState> with AttachmentSenderMi
       required this.contactService})
       : super(MessegeGroupInitial());
 
+  final Set<String> _pendingReads = {};
+
+  Future<void> _markAsRead(String groupId, String messageId) async {
+    if (messageId.isEmpty || !_pendingReads.add(messageId)) return;
+    try {
+      await repository.markMessageAsRead(groupId, messageId);
+    } finally {
+      _pendingReads.remove(messageId);
+    }
+  }
+
   void getMessages(String groupId) {
     _messagesSubscription?.cancel();
 
@@ -54,9 +65,9 @@ class MessegeGroupCubit extends Cubit<MessegeGroupState> with AttachmentSenderMi
           final myUid = FirebaseAuth.instance.currentUser?.uid;
 
           for (var msg in messages) {
-            if (msg.fromId != myUid &&
+            if (myUid != null && msg.id != null && msg.fromId != myUid &&
                 (msg.read == null || msg.read!.isEmpty)) {
-              repository.markMessageAsRead(groupId, msg.id!);
+              _markAsRead(groupId, msg.id!);
             }
           }
 

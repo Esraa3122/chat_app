@@ -55,16 +55,6 @@ class AppBarGroupsMessages extends StatelessWidget {
               ],
             ),
           ),
-          IconButton(
-            onPressed: () {},
-            icon: Icon(Icons.videocam_outlined,
-                color: context.color.textColor, size: 26.sp),
-          ),
-          IconButton(
-            onPressed: () {},
-            icon: Icon(Icons.call_outlined,
-                color: context.color.textColor, size: 22.sp),
-          ),
         ],
       ),
     );

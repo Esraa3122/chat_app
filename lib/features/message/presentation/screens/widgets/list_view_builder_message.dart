@@ -58,8 +58,9 @@ class ListViewBuilderMessages extends StatelessWidget {
           }
         }
 
-        final myUid = FirebaseAuth.instance.currentUser!.uid;
-        if (msg.toId == myUid && msg.read == "") {
+        final myUid = FirebaseAuth.instance.currentUser?.uid;
+        if (myUid == null) return const SizedBox.shrink();
+        if (msg.toId == myUid && msg.read == "" && msg.id != null) {
           context.read<MessageCubit>().readMessage(widget.roomId, msg.id!);
         }
         bool isMe = msg.fromId == myUid;

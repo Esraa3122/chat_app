@@ -14,14 +14,24 @@ part 'get_chats_state.dart';
 
 class GetChatsCubit extends Cubit<GetChatsState> {
   final GetChatsUseCase getChatsUseCase;
-  // StreamSubscription? chatSubscription;
+  final FirebaseAuth _auth;
+  StreamSubscription? _chatSubscription;
+  int _request = 0;
 
-  GetChatsCubit({required this.getChatsUseCase}) : super(GetChatsInitial());
+  GetChatsCubit({required this.getChatsUseCase, FirebaseAuth? auth})
+      : _auth = auth ?? FirebaseAuth.instance,
+        super(GetChatsInitial());
 
   Future<void> fetchChats() async {
+    if (isClosed) return;
+    final request = ++_request;
+    bool isCurrent() => !isClosed && request == _request;
+
+    _chatSubscription?.cancel();
     emit(GetChatsLoading());
 
     final user = await _waitForUser();
+    if (!isCurrent()) return;
     if (user == null) {
       emit(GetChatsError(errMsg: 'user_is_not_logged_in'.tr()));
       return;
@@ -30,41 +40,45 @@ class GetChatsCubit extends Cubit<GetChatsState> {
     try {
       await user.getIdToken(true);
     } catch (e, stackTrace) {
+      if (!isCurrent()) return;
       printFirebaseError(e, stackTrace);
       await _clearSession();
-      emit(GetChatsError(errMsg: 'user_is_not_logged_in'.tr()));
+      if (isCurrent()) {
+        emit(GetChatsError(errMsg: 'user_is_not_logged_in'.tr()));
+      }
       return;
     }
 
-    // await chatSubscription?.cancel();
-    // chatSubscription = getChatsUseCase.call().listen((eitherResult) {
-    getChatsUseCase.call().listen((eitherResult) {
+    if (!isCurrent()) return;
+    _chatSubscription = getChatsUseCase.call().listen((eitherResult) {
+      if (!isCurrent()) return;
       eitherResult.fold(
         (failure) async {
           if (failure.massage.contains('permission-denied')) {
             await _clearSession();
           }
-          emit(GetChatsError(errMsg: failure.massage));
+          if (isCurrent()) emit(GetChatsError(errMsg: failure.massage));
         },
         (chatsList) {
           emit(GetChatsSuccess(chatsList: chatsList));
         },
       );
     }, onError: (error) async {
+      if (!isCurrent()) return;
       printFirebaseError(error);
       if (error.toString().contains('permission-denied')) {
         await _clearSession();
       }
-      emit(GetChatsError(errMsg: error.toString()));
+      if (isCurrent()) emit(GetChatsError(errMsg: error.toString()));
     });
   }
 
   Future<User?> _waitForUser() async {
-    final current = FirebaseAuth.instance.currentUser;
+    final current = _auth.currentUser;
     if (current != null) return current;
 
     try {
-      return await FirebaseAuth.instance
+      return await _auth
           .authStateChanges()
           .firstWhere((user) => user != null)
           .timeout(const Duration(seconds: 5));
@@ -74,13 +88,13 @@ class GetChatsCubit extends Cubit<GetChatsState> {
   }
 
   Future<void> _clearSession() async {
-    await FirebaseAuth.instance.signOut();
+    await _auth.signOut();
     await getIt<CacheHelper>().saveData(key: 'isLoggedIn', val: false);
   }
 
-  // @override
-  // Future<void> close() {
-  //   chatSubscription?.cancel();
-  //   return super.close();
-  // }
+  @override
+  Future<void> close() {
+    _chatSubscription?.cancel();
+    return super.close();
+  }
 }

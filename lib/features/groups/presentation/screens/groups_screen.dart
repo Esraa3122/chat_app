@@ -22,7 +22,8 @@ class GroupsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final String myUid = FirebaseAuth.instance.currentUser!.uid;
+    final myUid = FirebaseAuth.instance.currentUser?.uid;
+    if (myUid == null) return const SizedBox.shrink();
     return BlocBuilder<GroupsCubit, GroupsState>(
       builder: (context, state) {
         if (state is GroupsLoading) {

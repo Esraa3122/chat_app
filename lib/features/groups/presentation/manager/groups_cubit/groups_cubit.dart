@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:chat_app/features/groups/domain/entities/groups_entity.dart';
 import 'package:chat_app/features/groups/domain/use_cases/create_groups_use_case.dart';
 import 'package:chat_app/features/groups/domain/use_cases/get_all_users_use_case.dart';
@@ -15,6 +17,7 @@ class GroupsCubit extends Cubit<GroupsState> {
   GroupsCubit({required this.createGroupsUseCase, required this.getGroupsUseCase, required this.getAllUsersUseCase})
       : super(GroupsInitial());
 
+  StreamSubscription? _groupsSubscription;
   String groupName = "";
   List<Map<String, dynamic>> selectedMembers = [];
   List<Map<String, dynamic>> contacts = [];
@@ -78,6 +81,7 @@ List<Map<String, dynamic>> get filteredContacts {
 
     final result = await createGroupsUseCase.call(groupName, memberIds, memberNames, memberimage);
 
+    if (isClosed) return;
     result.fold((failure){
       emit(GroupsError(failure.massage)); 
     }, (_) async{
@@ -89,16 +93,25 @@ List<Map<String, dynamic>> get filteredContacts {
   }
 
   void fetchGroups() {
-  emit(GroupsLoading());
-  getGroupsUseCase.call().listen((result) {
-    result.fold(
-      (failure) => emit(GroupsError(failure.massage)),
-      (groupsList) => emit(GroupsLoaded(groupsList)),
-    );
-  }).onError((error) {
-    emit(GroupsError(error.toString()));
-  });
-}
+    if (isClosed) return;
+    _groupsSubscription?.cancel();
+    emit(GroupsLoading());
+    _groupsSubscription = getGroupsUseCase.call().listen((result) {
+      if (isClosed) return;
+      result.fold(
+        (failure) => emit(GroupsError(failure.massage)),
+        (groupsList) => emit(GroupsLoaded(groupsList)),
+      );
+    }, onError: (error) {
+      if (!isClosed) emit(GroupsError(error.toString()));
+    });
+  }
+
+  @override
+  Future<void> close() {
+    _groupsSubscription?.cancel();
+    return super.close();
+  }
 
   Future<void> fetchAvailableUsers() async {
     if (contacts.isNotEmpty) return; 
@@ -107,6 +120,7 @@ List<Map<String, dynamic>> get filteredContacts {
 
     final result = await getAllUsersUseCase.call();
 
+    if (isClosed) return;
     result.fold((failure) {
       emit(GroupsError(failure.massage));
     }, (usersList) {

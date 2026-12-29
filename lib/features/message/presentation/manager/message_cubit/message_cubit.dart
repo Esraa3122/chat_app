@@ -102,6 +102,7 @@ class MessageCubit extends Cubit<MessageState> with AttachmentSenderMixin {
     emit(MessageLoadingState());
 
     final userResult = await getUserByIdUseCase.call(friendId);
+    if (isClosed) return;
 
     userResult.fold(
         (failure) => emit(MessageErrorState(errMsg: failure.massage)), (user) {
@@ -507,8 +508,15 @@ Future<void> sendProductsMessage({
     }
   }
 
+  final Set<String> _pendingReads = {};
+
   Future<void> readMessage(String roomId, String msgId) async {
-    await readMessageUseCase.call(roomId, msgId);
+    if (isClosed || msgId.isEmpty || !_pendingReads.add(msgId)) return;
+    try {
+      await readMessageUseCase.call(roomId, msgId);
+    } finally {
+      _pendingReads.remove(msgId);
+    }
   }
 
   Future<void> deleteRoom({required String roomId}) async {

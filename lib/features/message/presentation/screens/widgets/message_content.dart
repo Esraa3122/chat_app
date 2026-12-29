@@ -152,23 +152,21 @@ class MessageContent extends StatelessWidget {
                       fontSize: FontDetails.fontSizeS,
                     ),
                   ),
-                  CustomTextWidget(
-                    text: contactData['phone'] ?? "",
-                    textStyle: TextStyle(
-                      color: isMe ? Colors.white70 : Colors.black54,
-                      fontSize: FontDetails.fontSizeXS,
+                  InkWell(
+                    onTap: () => UrlLauncherService()
+                        .callPhone(contactData['phone'] ?? ""),
+                    child: CustomTextWidget(
+                      text: contactData['phone'] ?? "",
+                      textStyle: TextStyle(
+                        decoration: TextDecoration.underline,
+                        color: isMe ? Colors.white70 : Colors.black54,
+                        fontSize: FontDetails.fontSizeXS,
+                      ),
                     ),
                   ),
                 ],
               ),
             ),
-            IconButton(
-                icon: Icon(
-                  Icons.call,
-                  color: isMe ? ColorsLight.white : ColorsDark.blueLight1,
-                ),
-                onPressed: () =>
-                    UrlLauncherService().callPhone(contactData['phone'] ?? ""))
           ],
         ),
       );
