@@ -1,0 +1,118 @@
+name: E-Chat CI & Releases
+
+on:
+  pull_request:
+    branches: [master]
+  push:
+    branches: [master]
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: e-chat-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  verify:
+    name: Analyze, test and verify the gallery
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      release: ${{ steps.version.outputs.release }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check the version and release target
+        id: version
+        shell: bash
+        run: |
+          set -euo pipefail
+          version=$(awk '/^version: / {split($2,v,"[+]");print v[1]}' pubspec.yaml)
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          tag="v$version"
+          publish=false
+          # Publish only new versions from master or a matching tag on master.
+          if [[ "$GITHUB_EVENT_NAME" != pull_request ]]; then
+            if [[ "$GITHUB_REF" == refs/tags/* ]]; then
+              [[ "$GITHUB_REF_NAME" == "$tag" ]] || { echo "::error::Tag and pubspec version differ"; exit 1; }
+              git merge-base --is-ancestor "$GITHUB_SHA" origin/master
+              publish=true
+            elif [[ "$GITHUB_REF" == refs/heads/master ]]; then
+              if ! git show-ref --verify --quiet "refs/tags/$tag"; then
+                publish=true
+              elif [[ "$GITHUB_EVENT_NAME" == workflow_dispatch && "$(git rev-list -n1 "$tag")" == "$GITHUB_SHA" ]]; then
+                publish=true
+              fi
+            fi
+          fi
+          echo "release=$publish" >> "$GITHUB_OUTPUT"
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2
+        with:
+          flutter-version: '3.41.9'
+          channel: stable
+          cache: true
+      - run: flutter pub get --enforce-lockfile
+
+      - run: flutter analyze --no-pub --no-fatal-infos
+      - run: flutter test --no-pub --reporter expanded
+      - run: python3 tools/build_preview.py
+      - name: Calculate the download checksum
+        working-directory: build/distribution
+        run: sha256sum E-Chat-Preview.html > SHA256SUMS.txt
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: e-chat-packages
+          path: build/distribution/
+          if-no-files-found: error
+          retention-days: 14
+          compression-level: 0
+
+  publish:
+    name: Publish GitHub Release
+    needs: verify
+    if: github.repository == 'Esraa3122/chat_app' && needs.verify.outputs.release == 'true' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    concurrency:
+      group: publish-e-chat-${{ needs.verify.outputs.version }}
+      cancel-in-progress: false
+    steps:
+      # The publishing job never checks out or executes application code.
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          name: e-chat-packages
+          path: dist
+      - name: Publish new version without replacing existing releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ needs.verify.outputs.version }}
+        working-directory: dist
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag="v$VERSION"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "Release $tag already exists. Skipping."
+            exit 0
+          fi
+          sha256sum -c SHA256SUMS.txt
+          cat > "$RUNNER_TEMP/notes.md" <<'NOTES'
+          **E-Chat** combines direct and group conversations, community posts and a marketplace in Flutter.
+
+          - Download **E-Chat-Preview.html** and open it offline to explore the English and Arabic screens with sample data.
+          - Download the source archive and follow the README to run the app with your own Firebase project.
+          - **SHA256SUMS.txt** contains the checksum for the offline gallery.
+
+          لعرض صور التطبيق بدون تسجيل دخول، حمّل ملف المعاينة وافتحه في المتصفح.
+          NOTES
+          gh release create "$tag" E-Chat-Preview.html SHA256SUMS.txt --target "$GITHUB_SHA" --title "E-Chat $tag" --notes-file "$RUNNER_TEMP/notes.md"
