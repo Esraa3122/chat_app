@@ -17,9 +17,9 @@ concurrency:
 
 jobs:
   verify:
-    name: Analyze, test and verify the gallery
+    name: Test Flutter and build the Android demo
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 45
     outputs:
       version: ${{ steps.version.outputs.version }}
       release: ${{ steps.version.outputs.release }}
@@ -53,6 +53,10 @@ jobs:
             fi
           fi
           echo "release=$publish" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '17'
       - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2
         with:
           flutter-version: '3.41.9'
@@ -63,9 +67,20 @@ jobs:
       - run: flutter analyze --no-pub --no-fatal-infos
       - run: flutter test --no-pub --reporter expanded
       - run: python3 tools/build_preview.py
+      - name: Build and verify the demo APK
+        run: |
+          set -euo pipefail
+          flutter build apk --release --no-pub
+          apk=build/app/outputs/flutter-apk/app-release.apk
+          unzip -tq "$apk"
+          tools=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)
+          "$tools" verify --print-certs "$apk" > build/distribution/Android-certificate.txt
+          "$(dirname "$tools")/aapt" dump badging "$apk" > "$RUNNER_TEMP/manifest.txt"
+          grep -F "package: name='com.esraamosad.echat'" "$RUNNER_TEMP/manifest.txt"
+          cp "$apk" build/distribution/E-Chat-Android.apk
       - name: Calculate the download checksum
         working-directory: build/distribution
-        run: sha256sum E-Chat-Preview.html > SHA256SUMS.txt
+        run: sha256sum E-Chat-Android.apk Android-certificate.txt E-Chat-Preview.html > SHA256SUMS.txt
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
           name: e-chat-packages
@@ -109,10 +124,12 @@ jobs:
           cat > "$RUNNER_TEMP/notes.md" <<'NOTES'
           **E-Chat** combines direct and group conversations, community posts and a marketplace in Flutter.
 
+          - **E-Chat-Android.apk** is a test build signed with a temporary key. Uninstall a previous demo if Android reports a signature conflict. Use sample accounts only. The backend needs separate Firebase setup and rules.
+          - **Android-certificate.txt** records the signing fingerprints for this build.
           - Download **E-Chat-Preview.html** and open it offline to explore the English and Arabic screens with sample data.
           - Download the source archive and follow the README to run the app with your own Firebase project.
-          - **SHA256SUMS.txt** contains the checksum for the offline gallery.
+          - **SHA256SUMS.txt** contains the checksums for all downloads.
 
           لعرض صور التطبيق بدون تسجيل دخول، حمّل ملف المعاينة وافتحه في المتصفح.
           NOTES
-          gh release create "$tag" E-Chat-Preview.html SHA256SUMS.txt --target "$GITHUB_SHA" --title "E-Chat $tag" --notes-file "$RUNNER_TEMP/notes.md"
+          gh release create "$tag" E-Chat-Android.apk Android-certificate.txt E-Chat-Preview.html SHA256SUMS.txt --target "$GITHUB_SHA" --title "E-Chat $tag" --notes-file "$RUNNER_TEMP/notes.md"
