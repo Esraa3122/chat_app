@@ -24,6 +24,7 @@ class ProfileCubit extends Cubit<ProfileState> {
   Future<void> getUserData() async {
     emit(ProfileLoading());
     final result = await getProfileUseCase(NoParams());
+    if (isClosed) return;
     result.fold(
       (failure) => emit(ProfileError(failure.massage)),
       (user) {
@@ -40,6 +41,7 @@ Future<void> updateProfilePicture(String newImageUrl) async {
     newImageUrl: newImageUrl,
     uid: currentUser!.uid, 
   );
+  if (isClosed) return;
 
   result.fold(
     (failure) {
@@ -56,6 +58,7 @@ Future<void> updateProfilePicture(String newImageUrl) async {
   Future<void> updateUserData(UserEntity updatedUser) async {
     emit(ProfileUpdateLoading());
     final result = await updateProfileUseCase(updatedUser);
+    if (isClosed) return;
     result.fold(
       (failure) => emit(ProfileUpdateError(failure.massage)),
       (_) {
@@ -68,6 +71,7 @@ Future<void> updateProfilePicture(String newImageUrl) async {
 
   Future<void> logout() async {
     final result = await logoutUseCase(NoParams());
+    if (isClosed) return;
     result.fold(
       (failure) => emit(ProfileError(failure.massage)),
       (_) => emit(LogoutSuccess()),
