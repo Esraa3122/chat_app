@@ -33,7 +33,7 @@ class PopupMenuButtonPostCard extends StatelessWidget {
               textBody: 'do_you_want_to_delete_the_post'.tr(),
               textButton1: 'yes'.tr(),
               textButton2: 'no'.tr(),
-              onPressed: (){
+              onPressed: () {
                 socialCubit.deletePost(post.id);
                 GoRouter.of(context).pop(context);
               },
@@ -41,7 +41,8 @@ class PopupMenuButtonPostCard extends StatelessWidget {
         } else if (value == 'edit') {
           CustomBottomSheet.showModalBottomSheetContainer(
             context: context,
-            backgroundColor: context.color.navBarbg,
+            backgroundColor: context.color.mainColor,
+            barrierColor: Colors.black45,
             widget: BlocProvider.value(
               value: socialCubit,
               child: EditPostBottomSheetContent(post: post),

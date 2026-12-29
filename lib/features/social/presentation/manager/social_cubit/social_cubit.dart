@@ -27,6 +27,7 @@ class SocialCubit extends Cubit<SocialState> {
   final DeletePostUseCase deletePostUseCase;
   final GetCurrentLocationUseCase getCurrentLocationUseCase;
   StreamSubscription? _postsSubscription;
+  int _fetchRequest = 0;
   final TextEditingController textController = TextEditingController();
   bool isLocationLoading = false;
   Set<String> sentUserIds = {};
@@ -55,10 +56,14 @@ class SocialCubit extends Cubit<SocialState> {
   }
 
   Future <void> fetchPosts() async {
+    if (isClosed) return;
     emit(SocialLoading());
+    final request = ++_fetchRequest;
     await _postsSubscription?.cancel();
+    if (isClosed || request != _fetchRequest) return;
     _postsSubscription = getPostsUseCase().listen(
       (result) {
+        if (isClosed || request != _fetchRequest) return;
         result.fold(
           (failure) => emit(SocialError(failure.massage)),
           (posts) {
@@ -86,6 +91,7 @@ class SocialCubit extends Cubit<SocialState> {
     );
 
     final result = await addPostUseCase(post: newPost);
+    if (isClosed) return;
     result.fold(
       (failure) => emit(SocialError(failure.massage)),
       (_) {
@@ -112,6 +118,7 @@ class SocialCubit extends Cubit<SocialState> {
     );
 
     final result = await updatePostUseCase(updatedPost);
+    if (isClosed) return;
     result.fold(
       (failure) => emit(SocialError(failure.massage)),
       (_) {
@@ -132,6 +139,7 @@ class SocialCubit extends Cubit<SocialState> {
     emit(SocialLoading());
 
     final result = await deletePostUseCase(postId: postId);
+    if (isClosed) return;
 
     result.fold(
       (failure) => emit(
@@ -169,6 +177,7 @@ class SocialCubit extends Cubit<SocialState> {
       userId: currentUserId,
       isLiked: isLiked,
     );
+    if (isClosed) return;
 
     result.fold(
       (failure) {
@@ -183,6 +192,7 @@ class SocialCubit extends Cubit<SocialState> {
     emit(SocialImageUploading());
 
     final imageResult = await uploadImageUseCase(image);
+    if (isClosed) return;
     imageResult.fold(
       (failure) => emit(SocialError(failure.massage)),
       (uploadModel) {
@@ -195,6 +205,7 @@ class SocialCubit extends Cubit<SocialState> {
   Future <void> fetchLocation() async {
     emit(SocialLocationLoading());
     final result = await getCurrentLocationUseCase();
+    if (isClosed) return;
     result.fold((failure) => emit(SocialError(failure.massage)), (location) {
       currentLocation = location;
       emit(SocialLocationFetched());

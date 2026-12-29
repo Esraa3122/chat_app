@@ -1,3 +1,4 @@
+import 'package:chat_app/features/social/presentation/screens/widgets/posts/floating_action_button_social_screen.dart';
 import 'package:chat_app/core/app_constants/context_ext.dart';
 import 'package:chat_app/core/utils/font_details.dart';
 import 'package:chat_app/shared_widgets/custom_text.dart';
@@ -14,7 +15,8 @@ class AppBarSocialScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SliverAppBar(
-      backgroundColor: Colors.transparent,
+      backgroundColor: context.color.mainColor,
+      surfaceTintColor: Colors.transparent,
       floating: true,
       snap: true,
       elevation: 0,
@@ -48,11 +50,10 @@ class AppBarSocialScreen extends StatelessWidget {
           ),
         ),
       ),
-      actions: [
-        IconButton(
-          icon: Icon(Icons.notifications_none, color: context.color.textColor),
-          onPressed: () {},
-        ),
+      actions: const [
+        Padding(
+            padding: EdgeInsetsDirectional.only(end: 8),
+            child: FloatingActionButtonSocialScreen()),
       ],
       iconTheme: IconThemeData(color: context.color.textColor),
     );

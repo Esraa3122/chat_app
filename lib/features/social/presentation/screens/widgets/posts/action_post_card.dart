@@ -31,7 +31,8 @@ class ActionPostCard extends StatelessWidget {
       children: [
         IconButton(
           onPressed: () {
-            context.read<SocialCubit>().toggleLikePost(post, currentUser!.uid);
+            if (currentUser == null) return;
+            context.read<SocialCubit>().toggleLikePost(post, currentUser.uid);
           },
           icon: Icon(
             isLiked ? Icons.favorite : Icons.favorite_border_outlined,
@@ -40,7 +41,7 @@ class ActionPostCard extends StatelessWidget {
         ),
         SizedBox(width: 8.w),
         CustomTextWidget(
-            text: '${post.likesCount}',
+            text: '${post.likesCount ?? 0}',
             textStyle: TextStyle(color: context.color.textColor)),
         SizedBox(width: 16.w),
         IconButton(
@@ -81,14 +82,13 @@ class ActionPostCard extends StatelessWidget {
                 backgroundColor: context.color.navBarbg,
                 widget: MultiBlocProvider(
                   providers: [
-                    BlocProvider.value(
-                      value: getIt<GetChatsCubit>()..fetchChats(),
+                    BlocProvider(
+                      create: (_) => getIt<GetChatsCubit>()..fetchChats(),
                     ),
-                    BlocProvider.value(
-                      value: getIt<GroupsCubit>()..fetchGroups(),
+                    BlocProvider(
+                      create: (_) => getIt<GroupsCubit>()..fetchGroups(),
                     ),
-                    BlocProvider.value(value: getIt<SocialCubit>() 
-                    ),
+                    BlocProvider(create: (_) => getIt<SocialCubit>()),
                   ],
                   child: SharePostBottomSheet(post: post),
                 ),

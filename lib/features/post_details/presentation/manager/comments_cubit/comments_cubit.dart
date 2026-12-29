@@ -50,6 +50,7 @@ class CommentsCubit extends Cubit<CommentsState> {
     );
 
     final result = await addCommentUseCase(newComment);
+    if (isClosed) return;
     result.fold(
       (failure) => emit(CommentsError(failure.massage)),
       (_) {

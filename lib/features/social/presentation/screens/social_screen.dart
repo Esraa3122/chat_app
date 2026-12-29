@@ -3,7 +3,6 @@ import 'package:chat_app/core/utils/font_details.dart';
 import 'package:chat_app/features/social/presentation/manager/social_cubit/social_cubit.dart';
 import 'package:chat_app/features/social/presentation/manager/story_cubit/story_cubit.dart';
 import 'package:chat_app/features/social/presentation/screens/widgets/app_bar_social_screen.dart';
-import 'package:chat_app/features/social/presentation/screens/widgets/posts/floating_action_button_social_screen.dart';
 import 'package:chat_app/features/social/presentation/screens/widgets/posts/list_view_builder_post_card.dart';
 import 'package:chat_app/features/social/presentation/screens/widgets/stories/trending_section.dart';
 import 'package:chat_app/shared_widgets/custom_text.dart';
@@ -19,7 +18,6 @@ class SocialScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
         backgroundColor: context.color.mainColor,
-        floatingActionButton: const FloatingActionButtonSocialScreen(),
         body: RefreshIndicator(
           color: Colors.blue,
           backgroundColor: context.color.mainColor,

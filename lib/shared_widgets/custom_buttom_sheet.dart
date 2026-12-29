@@ -8,6 +8,7 @@ class CustomBottomSheet {
     required BuildContext context,
     required Widget widget,
     Color? backgroundColor,
+    Color barrierColor = Colors.transparent,
     VoidCallback? whenComplete,
   }) =>
       showModalBottomSheet<dynamic>(
@@ -20,7 +21,7 @@ class CustomBottomSheet {
           context: context,
           backgroundColor: backgroundColor ?? context.color.navBarbg,
           isScrollControlled: true,
-          barrierColor: Colors.transparent,
+          barrierColor: barrierColor,
           builder: (context) {
             return SingleChildScrollView(
               child: Padding(

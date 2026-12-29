@@ -53,4 +53,3 @@ class TrendingSection extends StatelessWidget {
     );
   }
 }
-

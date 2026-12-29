@@ -22,8 +22,8 @@ class PostCard extends StatelessWidget {
           if (post.postText.isNotEmpty)
             Padding(
               padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
-              child: RichText(
-                text: TextSpan(
+              child: Text.rich(
+                TextSpan(
                   style:
                       TextStyle(fontSize: FontDetails.fontSizeS, height: 1.5),
                   children: DateHelper.buildTextSpans(post.postText, context),

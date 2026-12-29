@@ -183,18 +183,21 @@ class StoryCubit extends Cubit<StoryState> {
       }
     });
 
-    replyFocusNode.addListener(() {
-      if (replyFocusNode.hasFocus) {
-        animController?.stop();
-      } else {
-        animController?.forward();
-      }
-    });
+    replyFocusNode.addListener(_onReplyFocusChanged);
 
     animController?.forward();
   }
 
+  void _onReplyFocusChanged() {
+    if (replyFocusNode.hasFocus) {
+      animController?.stop();
+    } else {
+      animController?.forward();
+    }
+  }
+
   void disposeControllers() {
+    replyFocusNode.removeListener(_onReplyFocusChanged);
     animController?.stop();
     animController?.dispose();
     animController = null;
@@ -241,6 +244,7 @@ class StoryCubit extends Cubit<StoryState> {
   Future<void> fetchStories() async {
     emit(StoryLoading());
     final result = await getStoryUseCase();
+    if (isClosed) return;
 
     result.fold(
       (failure) => emit(StoryError(message: failure.massage)),
@@ -426,8 +430,7 @@ class StoryCubit extends Cubit<StoryState> {
   @override
   Future<void> close() {
     storyTextController.dispose();
-    pageController?.dispose();
-    animController?.dispose();
+    disposeControllers();
     replyController.dispose();
     replyFocusNode.dispose();
     return super.close();

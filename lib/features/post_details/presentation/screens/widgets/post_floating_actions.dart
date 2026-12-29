@@ -99,13 +99,13 @@ class PostFloatingActions extends StatelessWidget {
                       backgroundColor: context.color.navBarbg,
                       widget: MultiBlocProvider(
                         providers: [
-                          BlocProvider.value(
-                            value: getIt<GetChatsCubit>()..fetchChats(),
+                          BlocProvider(
+                            create: (_) => getIt<GetChatsCubit>()..fetchChats(),
                           ),
-                          BlocProvider.value(
-                            value: getIt<GroupsCubit>()..fetchGroups(),
+                          BlocProvider(
+                            create: (_) => getIt<GroupsCubit>()..fetchGroups(),
                           ),
-                          BlocProvider.value(value: getIt<SocialCubit>()),
+                          BlocProvider(create: (_) => getIt<SocialCubit>()),
                         ],
                         child: SharePostBottomSheet(post: post),
                       ),

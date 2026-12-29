@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:chat_app/core/app_constants/context_ext.dart';
 import 'package:chat_app/core/utils/app_colors.dart';
 import 'package:chat_app/features/profile/presentation/manager/cubit/profile_cubit.dart';
@@ -14,14 +15,21 @@ class FloatingActionButtonSocialScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return FloatingActionButton(
+    return IconButton.filled(
+      tooltip: 'create_new_post'.tr(),
+      style: IconButton.styleFrom(
+        backgroundColor: ColorsDark.bublechat,
+        foregroundColor: Colors.white,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(13)),
+      ),
       onPressed: () {
         final socialCubit = context.read<SocialCubit>();
         final profileCubit = context.read<ProfileCubit>();
         socialCubit.resetPostData();
         CustomBottomSheet.showModalBottomSheetContainer(
           context: context,
-          backgroundColor: context.color.navBarbg,
+          backgroundColor: context.color.mainColor,
+          barrierColor: Colors.black45,
           widget: MultiBlocProvider(
             providers: [
               BlocProvider.value(
@@ -33,15 +41,7 @@ class FloatingActionButtonSocialScreen extends StatelessWidget {
           ),
         );
       },
-      foregroundColor: ColorsLight.mainTextColor,
-      backgroundColor: context.color.navBarbg,
-      splashColor: context.color.textSplashColor,
-      focusColor: context.color.textSplashColor,
-      hoverColor: context.color.textSplashColor,
-      shape: const CircleBorder(),
-      child: const Icon(
-        Icons.add,
-      ),
+      icon: const Icon(Icons.add, size: 25),
     );
   }
 }
