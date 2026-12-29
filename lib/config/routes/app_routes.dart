@@ -18,6 +18,8 @@ import 'package:chat_app/features/message/presentation/manager/message_cubit/mes
 import 'package:chat_app/features/message/presentation/screens/message_screen.dart';
 import 'package:chat_app/features/message_groups/presentation/manager/cubit/messege_group_cubit.dart';
 import 'package:chat_app/features/message_groups/presentation/screens/message_groups_screen.dart';
+import 'package:chat_app/features/more/presentation/screens/about_app_screen.dart';
+import 'package:chat_app/features/more/presentation/screens/help_center_screen.dart';
 import 'package:chat_app/features/more/presentation/manager/more_cubit/more_cubit.dart';
 import 'package:chat_app/features/post_details/presentation/manager/comments_cubit/comments_cubit.dart';
 import 'package:chat_app/features/post_details/presentation/screens/post_details_screen.dart';
@@ -56,6 +58,8 @@ class AppRoutes {
   static const String login = '/login';
   static const String forgotPassword = '/forgotPassword';
   static const String signUp = '/signUp';
+  static const String aboutApp = '/aboutApp';
+  static const String helpCenter = '/helpCenter';
   static const String home = '/home';
   static const String message = '/message';
   static const String addChats = '/addChats';
@@ -120,6 +124,20 @@ class AppRoutes {
                   create: (context) => getIt<SignUpCubit>(),
                   child: const SignupScreen(),
                 ),
+              )),
+      GoRoute(
+          path: AppRoutes.aboutApp,
+          name: 'aboutApp',
+          pageBuilder: (context, state) => fadeScaleTransitionPage(
+                key: state.pageKey,
+                child: const AboutAppScreen(),
+              )),
+      GoRoute(
+          path: AppRoutes.helpCenter,
+          name: 'helpCenter',
+          pageBuilder: (context, state) => fadeScaleTransitionPage(
+                key: state.pageKey,
+                child: const HelpCenterScreen(),
               )),
       GoRoute(
         path: AppRoutes.home,
@@ -331,11 +349,11 @@ class AppRoutes {
               key: state.pageKey,
               child: MultiBlocProvider(
                 providers: [
-                  BlocProvider.value(
-                    value: getIt<ProductCubit>(),
+                  BlocProvider(
+                    create: (_) => getIt<ProductCubit>(),
                   ),
-                  BlocProvider.value(
-                    value: getIt<ProfileCubit>(),
+                  BlocProvider(
+                    create: (_) => getIt<ProfileCubit>(),
                   ),
                 ],
                 child: AddProductScreen(productToEdit: productToEdit),

@@ -1,6 +1,7 @@
 import 'package:chat_app/core/utils/font_details.dart';
 import 'package:flutter/material.dart';
-import 'package:chat_app/core/utils/app_colors.dart';
+import 'package:chat_app/core/app_constants/context_ext.dart';
+import 'package:chat_app/core/services/animate_do.dart';
 import 'package:chat_app/features/splash/data/onboarding_model.dart';
 import 'package:chat_app/shared_widgets/custom_text.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -17,33 +18,44 @@ class OnboardingPageContent extends StatelessWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const Spacer(),
-          Image.asset(
-            model.imagePath,
-            height: 200.h,
-            width: 200.w,
+          Flexible(
+            child: CustomFadeInDown(
+              duration: 400,
+              child: Image.asset(
+                model.imagePath,
+                height: 140.h,
+                width: 290.w,
+                fit: BoxFit.contain,
+              ),
+            ),
           ),
           SizedBox(height: 40.h),
-          CustomTextWidget(
-            text: model.title,
-            textAlign: TextAlign.center,
-            textStyle: TextStyle(
-              fontSize: 22.sp,
-              fontWeight: FontDetails.boldFontWeight,
-              color: ColorsDark.blueDark,
+          CustomFadeInUp(
+            duration: 400,
+            child: CustomTextWidget(
+              text: model.title,
+              textAlign: TextAlign.center,
+              textStyle: TextStyle(
+                fontSize: 22.sp,
+                fontWeight: FontDetails.boldFontWeight,
+                color: context.color.textSplashColor,
+              ),
             ),
           ),
           SizedBox(height: 16.h),
-          CustomTextWidget(
-            text: model.description,
-            textAlign: TextAlign.center,
-            textStyle: TextStyle(
-              fontSize: FontDetails.fontSizeS,
-              color: ColorsDark.blueDark.withOpacity(0.7),
-              height: 1.5.h,
+          CustomFadeInUp(
+            duration: 500,
+            child: CustomTextWidget(
+              text: model.description,
+              maxLines: 3,
+              textAlign: TextAlign.center,
+              textStyle: TextStyle(
+                fontSize: FontDetails.fontSizeS,
+                color: context.color.textSplashColor!.withValues(alpha: 0.8),
+                height: 1.5,
+              ),
             ),
           ),
-          const Spacer(),
         ],
       ),
     );

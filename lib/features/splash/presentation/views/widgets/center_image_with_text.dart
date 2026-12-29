@@ -2,7 +2,7 @@ import 'package:chat_app/core/utils/font_details.dart';
 import 'package:chat_app/shared_widgets/custom_text.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
-import 'package:chat_app/core/utils/app_colors.dart';
+import 'package:chat_app/core/app_constants/context_ext.dart';
 import 'package:chat_app/core/utils/app_images.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
@@ -30,8 +30,8 @@ class CenterImageWithText extends StatelessWidget {
               textStyle: TextStyle(
                 fontSize: 18.sp,
                 fontWeight: FontDetails.semiBoldFontWeight,
-                color: ColorsDark.blueDark, 
-                height: 1.3.h,
+                color: context.color.textSplashColor,
+                height: 1.3,
               ),
             ),
           ),

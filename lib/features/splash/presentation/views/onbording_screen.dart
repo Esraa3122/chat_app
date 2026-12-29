@@ -44,12 +44,12 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     OnboardingModel(
       title: 'message_encryption'.tr(),
       description: 'ensure_privacy_with_encrypted_messages'.tr(),
-      imagePath: context.images.onbording2!,
+      imagePath: context.images.onbording3!,
     ),
     OnboardingModel(
       title: 'cross_platform_compatibility'.tr(),
       description: 'access_chats_on_any_device_seamlessly'.tr(),
-      imagePath: context.images.onbording3!,
+      imagePath: context.images.onbording2!,
     ),
   ];
 

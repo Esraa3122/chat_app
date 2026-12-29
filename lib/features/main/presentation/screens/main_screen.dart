@@ -28,14 +28,20 @@ class _RootState extends State<MainScreen> {
 
   @override
   void initState() {
+    controller = PageController(initialPage: currentScreen);
     screens = [
       const ChatsScreen(),
       const GroupsScreen(),
       const ProfileScreen(),
-      const MoreScreen(),
+      MoreScreen(onTabTapped: controller.jumpToPage),
     ];
-    controller = PageController(initialPage: currentScreen);
     super.initState();
+  }
+
+  @override
+  void dispose() {
+    controller.dispose();
+    super.dispose();
   }
 
   @override
@@ -54,18 +60,12 @@ class _RootState extends State<MainScreen> {
               NavBarEnum selectedEnum = NavBarEnum.values[index];
               BlocProvider.of<MainCubit>(context)
                   .selectedNavBarIcons(selectedEnum);
-              controller.jumpToPage(index);
             },
             children: screens,
           ),
           bottomNavigationBar: CustomBottomNavBar(
             currentScreen: currentIndex,
-            onTabTapped: (index) {
-              NavBarEnum selectedEnum = NavBarEnum.values[index];
-              BlocProvider.of<MainCubit>(context)
-                  .selectedNavBarIcons(selectedEnum);
-              controller.jumpToPage(index);
-            },
+            onTabTapped: controller.jumpToPage,
           ),
           floatingActionButton: (currentIndex == 0 || currentIndex == 1)
               ? Column(

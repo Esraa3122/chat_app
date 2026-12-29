@@ -30,23 +30,28 @@ class AnimatedAlignLogoSplash extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             AnimatedImageLogo(fillFraction: fillFraction),
-            if (isMoved)
-              AnimatedOpacity(
-                opacity: showDetails ? 1.0 : 0.0,
-                duration: const Duration(milliseconds: 600),
-                child: Padding(
-                  padding: const EdgeInsets.only(left: 12.0, right: 8.0),
-                  child: CustomTextWidget(
-                    text: 'app_name'.tr(),
-                    textStyle: TextStyle(
-                      fontSize: 35.sp,
-                      fontWeight: FontDetails.blackFontWeight,
-                      color: context.color.textSplashColor,
-                      fontStyle: FontStyle.italic,
+            AnimatedSize(
+              duration: const Duration(milliseconds: 800),
+              curve: Curves.easeInOut,
+              child: !isMoved
+                  ? const SizedBox.shrink()
+                  : AnimatedOpacity(
+                      opacity: showDetails ? 1.0 : 0.0,
+                      duration: const Duration(milliseconds: 600),
+                      child: Padding(
+                        padding: const EdgeInsets.only(left: 12.0, right: 8.0),
+                        child: CustomTextWidget(
+                          text: 'app_name'.tr(),
+                          textStyle: TextStyle(
+                            fontSize: 35.sp,
+                            fontWeight: FontDetails.blackFontWeight,
+                            color: context.color.textSplashColor,
+                            fontStyle: FontStyle.italic,
+                          ),
+                        ),
+                      ),
                     ),
-                  ),
-                ),
-              ),
+            ),
           ],
         ),
       ),

@@ -39,7 +39,7 @@ class OnboardingControls extends StatelessWidget {
           ),
         ),
         Padding(
-          padding: const EdgeInsets.only(top: 40.0),
+          padding: EdgeInsets.only(top: 40.h),
           child: ClipPath(
             clipper: BottomWaveClipper(),
             child: Container(
@@ -58,7 +58,7 @@ class OnboardingControls extends StatelessWidget {
                           text: "get_started".tr(),
                           textStyle: TextStyle(
                               fontSize: FontDetails.fontSizeM,
-                              color: context.color.mainColor,
+                              color: Colors.white,
                               fontWeight: FontDetails.boldFontWeight))),
                   const Spacer(),
                   Row(
@@ -90,7 +90,7 @@ class OnboardingControls extends StatelessWidget {
                               color: ColorsDark.blueDark, fontSize: FontDetails.fontSizeXS)),
                     ],
                   ),
-                  SizedBox(height: 20.h),
+                  SizedBox(height: 20.h + MediaQuery.paddingOf(context).bottom),
                 ],
               ),
             ),

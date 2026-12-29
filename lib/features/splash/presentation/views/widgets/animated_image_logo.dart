@@ -1,4 +1,6 @@
 import 'package:chat_app/core/app_constants/context_ext.dart';
+import 'package:chat_app/core/utils/app_colors.dart';
+import 'package:chat_app/core/utils/app_images.dart';
 import 'package:flutter/material.dart';
 
 class AnimatedImageLogo extends StatelessWidget {
@@ -9,11 +11,14 @@ class AnimatedImageLogo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final logo = context.color.mainColor == ColorsLight.mainColor
+        ? AppImages.appLogoImg
+        : context.images.iconSplash!;
     return Stack(
-      alignment: Alignment.center,
+      alignment: Alignment.bottomCenter,
       children: [
         Image.asset(
-          context.images.iconSplash!,
+          logo,
           width: logSize,
           height: logSize,
           fit: BoxFit.contain,
@@ -30,7 +35,7 @@ class AnimatedImageLogo extends StatelessWidget {
                 alignment: Alignment.bottomCenter,
                 heightFactor: value,
                 child: Image.asset(
-                  context.images.iconSplash!,
+                  logo,
                   width: logSize,
                   height: logSize,
                   fit: BoxFit.contain,

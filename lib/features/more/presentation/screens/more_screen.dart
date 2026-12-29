@@ -1,6 +1,7 @@
 import 'package:chat_app/config/app/app_cubit/app_cubit.dart';
 import 'package:chat_app/config/routes/app_routes.dart';
 import 'package:chat_app/core/enum/alert_enum.dart';
+import 'package:chat_app/core/enum/nav_bar_enum.dart';
 import 'package:chat_app/core/services/alert_service.dart';
 import 'package:chat_app/core/services/animate_do.dart';
 import 'package:chat_app/features/more/presentation/manager/more_cubit/more_cubit.dart';
@@ -18,7 +19,9 @@ import 'package:go_router/go_router.dart';
 import 'package:share_plus/share_plus.dart';
 
 class MoreScreen extends StatelessWidget {
-  const MoreScreen({super.key});
+  const MoreScreen({super.key, required this.onTabTapped});
+
+  final ValueChanged<int> onTabTapped;
 
   @override
   Widget build(BuildContext context) {
@@ -80,7 +83,7 @@ class MoreScreen extends StatelessWidget {
                 child: CustomMoreTile(
                   icon: CupertinoIcons.group,
                   title: 'joined_groups'.tr(context: context),
-                  onTap: () {},
+                  onTap: () => onTabTapped(NavBarEnum.groubs.index),
                 ),
               ),
               CustomFadeInRight(
@@ -88,7 +91,9 @@ class MoreScreen extends StatelessWidget {
                 child: CustomMoreTile(
                   icon: CupertinoIcons.square_stack_3d_down_right,
                   title: 'about_app'.tr(context: context),
-                  onTap: () {},
+                  onTap: () {
+                    GoRouter.of(context).push(AppRoutes.aboutApp);
+                  },
                 ),
               ),
               CustomFadeInRight(
@@ -96,7 +101,9 @@ class MoreScreen extends StatelessWidget {
                 child: CustomMoreTile(
                   icon: CupertinoIcons.question_circle,
                   title: 'help_center'.tr(context: context),
-                  onTap: () {},
+                  onTap: () {
+                    GoRouter.of(context).push(AppRoutes.helpCenter);
+                  },
                 ),
               ),
               CustomFadeInRight(
