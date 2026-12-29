@@ -8,7 +8,7 @@
 [![Flutter 3.41.9](https://img.shields.io/badge/Flutter-3.41.9-1064B6?logo=flutter)](https://flutter.dev/)
 [![Releases](https://img.shields.io/github/v/release/Esraa3122/chat_app?label=Release&color=1267ba)](https://github.com/Esraa3122/chat_app/releases)
 
-[Explore the screens](#screen-tour) · [Run locally](#run-locally) · [Download a release](https://github.com/Esraa3122/chat_app/releases)
+[Android demo](https://github.com/Esraa3122/chat_app/releases/latest/download/E-Chat-Android.apk) · [Explore the screens](#screen-tour) · [Run locally](#run-locally) · [Download a release](https://github.com/Esraa3122/chat_app/releases)
 
 </div>
 
@@ -73,15 +73,26 @@ flutter test
 
 The widget tests use fixtures and run without signing in. To run the connected app, configure your own development services first.
 
-1. Create a development Firebase project and register the Android app using the application ID from [android/app/build.gradle](android/app/build.gradle). Follow the [FlutterFire setup guide](https://firebase.google.com/docs/flutter/setup) to generate your own Firebase options and replace the platform configuration files.
-2. Enable email/password authentication, Firestore and Storage. For Google sign-in, add the signing certificate fingerprints and refresh your configuration. Review the [rules](firestore.rules) and [indexes](firestore.indexes.json) for your own project before testing.
-3. Configure a photo service you control in [end_points.dart](lib/core/api/end_points.dart). The [upload client](lib/config/app/upload_image/data/data_source/upload_image_remote_data_source.dart) sends a multipart field named `photo`. Check the expected [response format](lib/config/app/upload_image/data/model/upload_image_response.dart).
-4. Start an emulator or connect a device, then run `flutter run`. Use two test accounts to try real-time messages.
+1. Register an Android app with ID `com.esraamosad.echat` in your Firebase project. Replace `android/app/google-services.json` and change the project alias in `.firebaserc` before running your own fork. Android uses the native Google Services configuration. This demo targets Android only.
+2. Enable email/password sign-in and create the default Firestore database in production mode. Review [firestore.rules](firestore.rules) and [firestore.indexes.json](firestore.indexes.json). Publish them to your own project with the Firebase CLI. Check the project ID carefully before deploying.
+3. Photo uploads use Cloud Storage for Firebase. This requires a bucket and billing on the Blaze plan. Only enable it if you accept the cost. Review [storage.rules](storage.rules) and publish them before uploading test images. Shared download links allow access to anyone with the URL.
+4. Start an emulator or connect a device and run `flutter run`. Use two separate test accounts and sample phone numbers. Use email and password to sign in. Google sign-in is hidden in the demo. For your own build, register the signing certificate with Firebase, enable Google, download the updated OAuth configuration and build with `--dart-define=GOOGLE_SIGN_IN=true`.
 
-Keep service-account credentials, signing keys and access tokens outside the repository. The inherited configuration belongs to the original project. Only use services you have permission to access.
+Use synthetic data only. The shared directory contains display names, account IDs and avatar URLs. Signed-in users can search by complete phone number. Phone numbers are self-reported and do not verify identity. Never commit signing keys, service accounts or access tokens.
+
+### Local rules checks
+
+With the Firebase CLI, Java 21 and Node.js installed, run the following from the repository root. The checks use a local emulator and a demo project ID.
+
+```sh
+npm ci --prefix tools/firestore
+firebase emulators:exec --only firestore --project demo-echat "node tools/firestore/permissions.mjs"
+```
 
 ## Checks and releases
 
-[GitHub Actions](.github/workflows/e-chat.yml) checks the locked dependencies, runs the analyzer and Flutter tests, and validates the screenshots. On this fork, a new version in `pubspec.yaml` on `master` publishes a matching release after the checks pass. Pull requests only run checks.
+[GitHub Actions](.github/workflows/e-chat.yml) runs analysis and Flutter tests, validates the gallery and checks the APK signature and application ID. Successful new versions on `master` publish a release. Pull requests only run checks.
 
-Each [release](https://github.com/Esraa3122/chat_app/releases) includes the source archives and **E-Chat-Preview.html**. Download the HTML file and open it in a browser to browse the screenshots offline. The gallery contains sample data and requires no Firebase account.
+- **E-Chat-Android.apk** is a test build with a temporary signing key. Uninstall an older demo first if Android reports a signature conflict. This can remove local data.
+- **E-Chat-Preview.html** opens offline without a Firebase account. Screenshots include earlier design previews with sample data.
+- **Android-certificate.txt** and **SHA256SUMS.txt** identify the signing certificate and downloads for that version.
