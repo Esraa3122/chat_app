@@ -5,7 +5,7 @@ import 'package:chat_app/core/utils/font_details.dart';
 import 'package:chat_app/features/groups/domain/entities/groups_entity.dart';
 import 'package:chat_app/features/message/domain/entities/message_entity.dart';
 import 'package:chat_app/features/message/presentation/screens/widgets/reply_message_widget.dart';
-import 'package:chat_app/features/message/presentation/screens/widgets/send_icon.dart';
+import 'package:chat_app/features/message/presentation/screens/widgets/voice_composer.dart';
 import 'package:chat_app/features/message_groups/presentation/manager/cubit/messege_group_cubit.dart';
 import 'package:chat_app/features/message_groups/presentation/screens/widgets/app_bar_groups_messages.dart';
 import 'package:chat_app/features/message_groups/presentation/screens/widgets/app_bar_groups_messages2.dart';
@@ -138,8 +138,12 @@ class _MessageGroupsScreenState extends State<MessageGroupsScreen> {
                           ],
                         ),
                       ),
-                    Row(
-                      children: [
+                    VoiceComposer(
+                      controller: messegeGroupCubit.controller,
+                      onSendText: sendMessage,
+                      onSendVoice: (message) => messegeGroupCubit
+                          .sendGroupVoiceMessage(message, widget.group.id),
+                      input: Row(children: [
                         Container(
                           decoration: BoxDecoration(
                             color: ColorsDark.white.withOpacity(0.2),
@@ -168,9 +172,7 @@ class _MessageGroupsScreenState extends State<MessageGroupsScreen> {
                             controller: messegeGroupCubit.controller,
                           ),
                         ),
-                        SizedBox(width: 12.w),
-                        InkWell(onTap: sendMessage, child: const SendIcon()),
-                      ],
+                      ]),
                     ),
                   ],
                 ),

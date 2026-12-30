@@ -19,23 +19,19 @@ class MessageRemoteDataSourceImpl implements MessageRemoteDataSource {
   final FirebaseFirestore firestore = FirebaseFirestore.instance;
 
   @override
-  @override
   Future<void> sendMessage(
       {required MessageModel messageModel, required String roomId}) async {
     try {
-      await firestore
-          .collection("chats")
-          .doc(roomId)
-          .collection("messages")
-          .doc(messageModel.id)
-          .set(messageModel.toJson());
-
-      await firestore.collection("chats").doc(roomId).update({
-        "last_message":
-            messageModel.typeText,
-        "last_message_time":
+      final room = firestore.collection('chats').doc(roomId);
+      final batch = firestore.batch();
+      batch.set(room.collection('messages').doc(messageModel.id),
+          messageModel.toJson());
+      batch.update(room, {
+        'last_message': messageModel.typeText,
+        'last_message_time':
             messageModel.createdAt ?? FieldValue.serverTimestamp(),
       });
+      await batch.commit();
     } catch (e, stackTrace) {
       printFirebaseError(e, stackTrace);
       throw Exception(e.toString());
@@ -56,7 +52,6 @@ class MessageRemoteDataSourceImpl implements MessageRemoteDataSource {
     }, SetOptions(merge: true));
   }
 
-  @override
   @override
   Stream<List<MessageModel>> getMessages({required String roomId}) {
     return firestore
@@ -85,7 +80,8 @@ class MessageRemoteDataSourceImpl implements MessageRemoteDataSource {
   @override
   Future<void> deleteRoom({required String roomId}) async {
     try {
-      final messagesRef = firestore.collection("chats").doc(roomId).collection("messages");
+      final messagesRef =
+          firestore.collection("chats").doc(roomId).collection("messages");
       final snapshots = await messagesRef.get();
 
       WriteBatch batch = firestore.batch();
@@ -101,25 +97,25 @@ class MessageRemoteDataSourceImpl implements MessageRemoteDataSource {
     }
   }
 
-   @override
+  @override
   Future<void> clearChatMessages({required String roomId}) async {
-  try {
-    final messagesRef = firestore.collection("chats").doc(roomId).collection("messages");
-    final snapshots = await messagesRef.get();
+    try {
+      final messagesRef =
+          firestore.collection("chats").doc(roomId).collection("messages");
+      final snapshots = await messagesRef.get();
 
-    WriteBatch batch = firestore.batch();
-    for (var doc in snapshots.docs) {
-      batch.delete(doc.reference);
+      WriteBatch batch = firestore.batch();
+      for (var doc in snapshots.docs) {
+        batch.delete(doc.reference);
+      }
+      await batch.commit();
+
+      await firestore.collection("chats").doc(roomId).set({
+        "last_message": " ",
+      }, SetOptions(merge: true));
+    } catch (e, stackTrace) {
+      printFirebaseError(e, stackTrace);
+      throw Exception(e.toString());
     }
-    await batch.commit();
-
-    await firestore.collection("chats").doc(roomId).set({
-      "last_message": " ", 
-    }, SetOptions(merge: true));
-    
-  } catch (e, stackTrace) {
-    printFirebaseError(e, stackTrace);
-    throw Exception(e.toString());
   }
-}
 }

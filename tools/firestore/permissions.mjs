@@ -47,6 +47,17 @@ try {
  await yes(setDoc(doc(a,'groups/g/messages/m'),{...msg,to_id:''}));
  await no(getDoc(doc(c,'groups/g/messages/m')));
  await yes(updateDoc(doc(b,'groups/g'),{'unread_counts.bob':0}));
+ const voice = JSON.stringify({url:'https://res.cloudinary.com/sample/video/upload/v1/test.m4a',seconds:2,levels:[30,60]});
+ for (const target of [room,'groups/g']) {
+   const batch = writeBatch(a);
+   const note = target + '/messages/voice';
+   batch.set(doc(a,note),{...msg,id:'voice',type:'voice',message:voice,to_id:target===room?'bob':'',created_at:serverTimestamp()});
+   batch.update(doc(a,target),{last_message:'Voice message',last_message_time:serverTimestamp(),
+     ...(target===room?{}:{'unread_counts.bob':increment(1)})});
+   await yes(batch.commit());
+   await yes(getDoc(doc(b,note)));
+   await no(getDoc(doc(c,note)));
+ }
  await yes(setDoc(doc(a,'products/p'),{id:'p',user_id:'alice',fav_by:[],fav_count:0}));
  await no(updateDoc(doc(b,'products/p'),{price:'999'}));
  await no(updateDoc(doc(b,'products/p'),{fav_by:['charlie'],fav_count:1}));

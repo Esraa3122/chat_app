@@ -1,3 +1,5 @@
+import 'package:chat_app/features/message/domain/entities/voice_note.dart';
+import 'package:chat_app/features/message/presentation/screens/widgets/voice_player.dart';
 import 'dart:convert';
 
 import 'package:cached_network_image/cached_network_image.dart';
@@ -37,6 +39,23 @@ class MessageContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (type == 'voice') {
+      final voice = VoiceNote.parse(message);
+      final color = isMe ? Colors.white : ColorsDark.bublechat;
+      if (voice == null) {
+        return Text('voice_invalid'.tr(), style: TextStyle(color: color));
+      }
+      return SizedBox(
+        width: 235.w,
+        child: VoicePlayer(
+          key: ValueKey(voice.url),
+          source: voice.url,
+          seconds: voice.seconds,
+          levels: voice.levels,
+          color: color,
+        ),
+      );
+    }
     if (type == "image") {
       return ClipRRect(
         borderRadius: BorderRadius.circular(12.r),

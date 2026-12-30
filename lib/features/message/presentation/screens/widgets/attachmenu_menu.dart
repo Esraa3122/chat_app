@@ -41,7 +41,6 @@ class AttachmentMenu extends StatelessWidget {
                 label: 'camera'.tr(), 
                 onPressed: () => 
                 cubit.sendImageMessage(roomId: roomId, friendId: friendId!, source: ImageSource.camera),),
-              // IconOptions(icon: Icons.mic, label: 'record'.tr(), onPressed: () {  },),
               IconOptions(icon: Icons.person, label: 'contact'.tr(), onPressed: () { 
                 cubit.sendContactMessage(chatId: roomId, friendId: friendId!);
                },),

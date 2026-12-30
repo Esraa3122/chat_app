@@ -6,7 +6,7 @@ import 'package:chat_app/features/message/domain/entities/message_entity.dart';
 import 'package:chat_app/features/message/presentation/manager/message_cubit/message_cubit.dart';
 import 'package:chat_app/features/message/presentation/screens/message_screen.dart';
 import 'package:chat_app/features/message/presentation/screens/widgets/reply_message_widget.dart';
-import 'package:chat_app/features/message/presentation/screens/widgets/send_icon.dart';
+import 'package:chat_app/features/message/presentation/screens/widgets/voice_composer.dart';
 import 'package:chat_app/shared_widgets/custom_text_form_field.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
@@ -64,8 +64,13 @@ class SendingMessagesContainer extends StatelessWidget {
               return const SizedBox.shrink();
             },
           ),
-          Row(
-            children: [
+          VoiceComposer(
+            controller: messageCubit.controller,
+            onSendText: () => messageCubit.sendTextMessage(
+                roomId: widget.roomId, friendId: widget.friendId),
+            onSendVoice: (message) => messageCubit.sendVoiceMessage(
+                message, widget.roomId, widget.friendId),
+            input: Row(children: [
               Container(
                 decoration: BoxDecoration(
                   color: ColorsDark.white.withOpacity(0.2),
@@ -106,15 +111,7 @@ class SendingMessagesContainer extends StatelessWidget {
                   },
                 ),
               ),
-              SizedBox(width: 12.w),
-              InkWell(
-                onTap: () {
-                  messageCubit.sendTextMessage(
-                      roomId: widget.roomId, friendId: widget.friendId);
-                },
-                child: const SendIcon(),
-              ),
-            ],
+            ]),
           ),
         ],
       ),

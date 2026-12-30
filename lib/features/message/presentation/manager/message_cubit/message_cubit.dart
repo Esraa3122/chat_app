@@ -133,6 +133,27 @@ class MessageCubit extends Cubit<MessageState> with AttachmentSenderMixin {
     );
   }
 
+  Future<void> sendVoiceMessage(
+      String payload, String roomId, String friendId) async {
+    final current = state;
+    final voice = MessageEntity(
+      id: DateTime.now().microsecondsSinceEpoch.toString(),
+      message: payload,
+      createdAt: DateTime.now(),
+      toId: friendId,
+      fromId: FirebaseAuth.instance.currentUser!.uid,
+      type: 'voice',
+      read: '',
+      replyMessage: current is MessageLoadedState ? current.replyMessage : null,
+    );
+    final result = await sendMessageUseCase.call(voice, roomId);
+    if (result.isLeft()) throw StateError('voice_send_failed');
+    if (!isClosed) {
+      cancelReply();
+      _scrollToBottom();
+    }
+  }
+
   Future<void> sendTextMessage(
       {required String roomId, required String friendId}) async {
     final text = controller.text.trim();

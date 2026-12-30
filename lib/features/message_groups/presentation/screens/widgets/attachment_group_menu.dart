@@ -41,8 +41,6 @@ class AttachmentGroupMenu extends StatelessWidget {
                 onPressed: () => cubit.sendGroupImageMessage(
                     groupId: groupId, source: ImageSource.camera),
               ),
-              // IconOptions(
-              //     icon: Icons.mic, label: 'record'.tr(), onPressed: () {}),
               IconOptions(
                   icon: Icons.person,
                   label: 'contact'.tr(),

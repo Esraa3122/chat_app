@@ -89,6 +89,17 @@ class MessegeGroupCubit extends Cubit<MessegeGroupState> with AttachmentSenderMi
     }
   }
 
+  Future<void> sendGroupVoiceMessage(String payload, String groupId) async {
+    final current = state;
+    final reply = current is MessegeGroupLoaded ? current.replyMessage : null;
+    final result = await sendMessageUseCase(payload, groupId, 'voice', reply);
+    if (result.isLeft()) throw StateError('voice_send_failed');
+    if (!isClosed) {
+      cancelReply();
+      if (controller0.hasClients) controller0.jumpTo(0);
+    }
+  }
+
   Future<void> sendGroupTextMessage(String groupId) async {
     final text = controller.text.trim();
     if (text.isEmpty) return;

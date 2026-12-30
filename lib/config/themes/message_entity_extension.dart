@@ -3,6 +3,9 @@ import 'package:easy_localization/easy_localization.dart';
 
 extension MessageEntityExtension on MessageEntity {
   MessageEntity get toReplyDisplay {
+    if (type == 'voice') {
+      return copyWith(message: typeText);
+    }
     if (type == "image") {
       return copyWith(message: "🖼 ${'photo'.tr()}");
     } else if (type == "location") {
@@ -21,6 +24,8 @@ extension MessageEntityExtension on MessageEntity {
 
   String get typeText {
     switch (type) {
+      case 'voice':
+        return "🎙 ${'voice_message'.tr()}";
       case "image":
         return "🖼 ${'photo'.tr()}";
       case "location":
