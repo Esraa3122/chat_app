@@ -4,5 +4,6 @@ import 'package:dartz/dartz.dart';
 
 abstract class CommentsRepository {
   Stream<Either<Failure, List<CommentEntity>>> getComments(String postId);
+  Future<Either<Failure, void>> toggleLike(String postId, String commentId);
   Future<Either<Failure, void>> addComment(CommentEntity comment);
 }

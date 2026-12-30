@@ -1,3 +1,4 @@
+import 'package:chat_app/features/post_details/domain/use_case/toggle_comment_like_usecase.dart';
 import 'package:chat_app/core/services/cloudinary_service.dart';
 import 'package:chat_app/config/app/app_cubit/app_cubit.dart';
 import 'package:chat_app/config/app/connectivity_cubit/connectivity_cubit.dart';
@@ -176,7 +177,7 @@ Future<void> getItInit() async {
       likePostUseCase: getIt(),
       getCurrentLocationUseCase: getIt()));
   getIt.registerFactory<CommentsCubit>(() =>
-      CommentsCubit(getCommentsUseCase: getIt(), addCommentUseCase: getIt()));
+      CommentsCubit(getCommentsUseCase: getIt(), addCommentUseCase: getIt(),toggleLikeUseCase:getIt()));
   getIt.registerFactory<StoryCubit>(() => StoryCubit(
       addStoryUseCase: getIt(),
       deleteStoryUseCase: getIt(),
@@ -251,6 +252,7 @@ Future<void> getItInit() async {
       () => LikePostUseCase(socialRepositories: getIt()));
   getIt.registerLazySingleton<UpdatePostUseCase>(
       () => UpdatePostUseCase(socialRepositories: getIt()));
+  getIt.registerLazySingleton<ToggleCommentLikeUseCase>(()=>ToggleCommentLikeUseCase(getIt()));
   getIt.registerLazySingleton<AddCommentUseCase>(
       () => AddCommentUseCase(commentsRepository: getIt()));
   getIt.registerLazySingleton<GetCommentsUseCase>(

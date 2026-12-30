@@ -6,6 +6,8 @@ class CommentEntity {
   final String userImage;
   final String commentText;
   final DateTime time;
+  final String? parentId;
+  final List<String> likedBy;
 
   CommentEntity({
     required this.id,
@@ -15,5 +17,7 @@ class CommentEntity {
     required this.userImage,
     required this.commentText,
     required this.time,
+    this.parentId,
+    this.likedBy = const [],
   });
 }

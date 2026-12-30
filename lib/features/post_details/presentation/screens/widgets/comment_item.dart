@@ -1,117 +1,92 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:chat_app/core/app_constants/context_ext.dart';
 import 'package:chat_app/core/utils/app_colors.dart';
-import 'package:chat_app/core/utils/font_details.dart';
-import 'package:chat_app/shared_widgets/custom_text.dart';
+import 'package:chat_app/features/post_details/domain/entities/comment_entity.dart';
+import 'package:chat_app/features/post_details/presentation/manager/comments_cubit/comments_cubit.dart';
+import 'package:chat_app/features/profile/presentation/manager/cubit/profile_cubit.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class CommentItem extends StatelessWidget {
-  final String userName;
-  final String comment;
-  final String? imageUrl;
-
-  const CommentItem({
-    super.key,
-    required this.userName,
-    required this.comment,
-    required this.imageUrl,
-  });
+  final CommentEntity comment;
+  final CommentEntity? parent;
+  final bool busy;
+  const CommentItem(
+      {super.key,
+      required this.comment,
+      required this.parent,
+      required this.busy});
 
   @override
   Widget build(BuildContext context) {
+    final cubit = context.read<CommentsCubit>();
+    final uid = context.watch<ProfileCubit>().currentUser?.uid;
+    final liked = comment.likedBy.contains(uid);
+    final color = context.color.textColor!;
+    final avatar = Text(
+        comment.userName.isEmpty
+            ? '?'
+            : comment.userName.characters.first.toUpperCase(),
+        style: const TextStyle(color: Colors.white));
     return Padding(
-      padding: EdgeInsets.only(bottom: 20.h),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
+        padding: EdgeInsetsDirectional.only(
+            start: parent == null ? 0 : 32.w, bottom: 10.h),
+        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           CircleAvatar(
-            radius: 18.r,
-            backgroundColor: context.color.circleAvatarBackgroundColor,
-            child: (imageUrl != null && imageUrl!.isNotEmpty)
-                ? ClipOval(
-                    child: CachedNetworkImage(
-                      imageUrl: imageUrl!,
-                      width: 52.r,
-                      height: 52.r,
-                      fit: BoxFit.cover,
-                      placeholder: (context, url) => Center(
-                        child: CustomTextWidget(
-                          text: userName.isNotEmpty
-                              ? userName[0].toUpperCase()
-                              : '',
-                          textStyle: TextStyle(
-                              color: ColorsLight.white, fontSize: 20.sp),
-                        ),
-                      ),
-                      errorWidget: (context, url, error) => Center(
-                        child: CustomTextWidget(
-                          text: userName.isNotEmpty
-                              ? userName[0].toUpperCase()
-                              : '',
-                          textStyle: TextStyle(
-                              color: ColorsLight.white, fontSize: 20.sp),
-                        ),
-                      ),
-                    ),
-                  )
-                : CustomTextWidget(
-                    text: userName.isNotEmpty ? userName[0].toUpperCase() : '',
-                    textStyle:
-                        TextStyle(color: ColorsLight.white, fontSize: 20.sp),
-                  ),
-          ),
-          SizedBox(width: 12.w),
+              radius: 18.r,
+              backgroundColor: context.color.circleAvatarBackgroundColor,
+              child: comment.userImage.isEmpty
+                  ? avatar
+                  : ClipOval(
+                      child: CachedNetworkImage(
+                          imageUrl: comment.userImage,
+                          width: 36.r,
+                          height: 36.r,
+                          fit: BoxFit.cover,
+                          placeholder: (_, __) => avatar,
+                          errorWidget: (_, __, ___) => avatar))),
+          SizedBox(width: 10.w),
           Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
+              child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    CustomTextWidget(
-                      text: userName,
-                      textStyle: TextStyle(
-                          fontSize: FontDetails.fontSizeS,
-                          color: context.color.textColor,
-                          fontWeight: FontDetails.boldFontWeight),
-                    ),
-                    SizedBox(width: 8.w),
-                    Expanded(
-                      child: CustomTextWidget(
-                        text: comment,
-                        maxLines: 2,
-                        textStyle: TextStyle(
-                          fontSize: FontDetails.fontSizeS,
-                          color: context.color.textColor!.withOpacity(0.9),
-                          fontWeight: FontDetails.lightFontWeight,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                SizedBox(height: 4.h),
-                Row(
-                  children: [
-                    CustomTextWidget(
-                        text: "answer".tr(),
-                        textStyle: TextStyle(
-                            fontSize: FontDetails.fontSizeXS,
-                            color: ColorsLight.mainTextColor)),
-                    SizedBox(width: 15.w),
-                    CustomTextWidget(
-                        text: "like".tr(),
-                        textStyle: TextStyle(
-                            fontSize: FontDetails.fontSizeXS,
-                            color: ColorsLight.mainTextColor)),
-                  ],
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
+                Text(comment.userName,
+                    style: TextStyle(
+                        color: color,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 14.sp)),
+                if (parent != null)
+                  Text('↳ ${parent!.userName} · ${parent!.commentText}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                          color: ColorsDark.blueLight2, fontSize: 12.sp)),
+                Text(comment.commentText,
+                    style: TextStyle(color: color, fontSize: 14.sp)),
+                Wrap(crossAxisAlignment: WrapCrossAlignment.center, children: [
+                  TextButton(
+                      onPressed:
+                          uid == null ? null : () => cubit.replyTo(comment),
+                      child: Text('comment_reply'.tr())),
+                  TextButton.icon(
+                      onPressed: uid == null || busy
+                          ? null
+                          : () => cubit.toggleLike(comment),
+                      icon: busy
+                          ? const SizedBox.square(
+                              dimension: 14,
+                              child: CircularProgressIndicator(strokeWidth: 2))
+                          : Icon(liked ? Icons.favorite : Icons.favorite_border,
+                              size: 17,
+                              color: liked ? Colors.redAccent : color),
+                      label: Text(
+                          '${(liked ? 'unlike_comment' : 'like').tr()} · ${comment.likedBy.length}',
+                          style: TextStyle(
+                              color: liked ? Colors.redAccent : color))),
+                ])
+              ]))
+        ]));
   }
 }

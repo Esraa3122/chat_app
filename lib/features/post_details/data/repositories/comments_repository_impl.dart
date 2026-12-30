@@ -35,6 +35,20 @@ class CommentsRepositoryImpl implements CommentsRepository {
   }
 
   @override
+  Future<Either<Failure, Unit>> toggleLike(
+      String postId, String commentId) async {
+    try {
+      if (!await networkInfo.isConnected) {
+        return Left(CacheFailure('no_internet_connection'.tr()));
+      }
+      await remoteDataSource.toggleLike(postId, commentId);
+      return const Right(unit);
+    } catch (_) {
+      return Left(ServerFailure('comment_save_error'.tr()));
+    }
+  }
+
+  @override
   Future<Either<Failure, Unit>> addComment(CommentEntity comment) async {
     if (await networkInfo.isConnected) {
       try {
@@ -46,12 +60,13 @@ class CommentsRepositoryImpl implements CommentsRepository {
           userImage: comment.userImage,
           commentText: comment.commentText,
           time: comment.time,
+          parentId: comment.parentId,
         );
 
         await remoteDataSource.addComment(commentModel);
         return const Right(unit);
       } catch (error) {
-        return Left(ServerFailure(error.toString()));
+        return Left(ServerFailure('comment_save_error'.tr()));
       }
     } else {
       return Left(CacheFailure("no_internet_connection".tr()));

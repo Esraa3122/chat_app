@@ -1,3 +1,4 @@
+import 'package:chat_app/features/post_details/domain/use_case/toggle_comment_like_usecase.dart';
 import 'dart:async';
 
 import 'package:chat_app/features/post_details/domain/entities/comment_entity.dart';
@@ -18,49 +19,84 @@ class CommentsCubit extends Cubit<CommentsState> {
   final TextEditingController commentController = TextEditingController();
   List<CommentEntity> allComments = [];
 
+  final ToggleCommentLikeUseCase toggleLikeUseCase;
+  final focusNode = FocusNode();
+  final _busy = <String>{};
+  CommentEntity? _reply;
+  bool _sending = false;
+
   CommentsCubit(
-      {required this.getCommentsUseCase, required this.addCommentUseCase})
+      {required this.getCommentsUseCase,
+      required this.addCommentUseCase,
+      required this.toggleLikeUseCase})
       : super(CommentsInitial());
 
-  void fetchComments(String postId) async {
-    emit(CommentsLoading());
-    _commentsSubscription?.cancel();
-    _commentsSubscription = getCommentsUseCase(postId).listen(
-      (result) {
-        result.fold(
-          (failure) => emit(CommentsError(failure.massage)),
-          (comments) {
-            emit(CommentsLoaded(comments));
-          },
-        );
-      },
-    );
+  void _refresh([String? error]) {
+    if (!isClosed) {
+      emit(CommentsLoaded(allComments,
+          reply: _reply,
+          sending: _sending,
+          pending: Set.unmodifiable(_busy),
+          error: error));
+    }
   }
 
-  void addComment(
-      String text, SocialEntity post, UserEntity currentUser) async {
-    final newComment = CommentEntity(
-      id: DateTime.now().millisecondsSinceEpoch.toString(),
-      postId: post.id,
-      userId: currentUser.uid,
-      userName: currentUser.name,
-      userImage: currentUser.profilePicUrl ?? '',
-      commentText: text,
-      time: DateTime.now(),
-    );
+  void fetchComments(String postId) {
+    emit(CommentsLoading());
+    _commentsSubscription?.cancel();
+    _commentsSubscription = getCommentsUseCase(postId).listen((result) {
+      if (isClosed) return;
+      result.fold((failure) => emit(CommentsError(failure.massage)),
+          (comments) {
+        allComments = comments;
+        _refresh();
+      });
+    });
+  }
 
-    final result = await addCommentUseCase(newComment);
+  void replyTo(CommentEntity? comment) {
+    if (_sending) return;
+    _reply = comment;
+    _refresh();
+    if (comment != null) focusNode.requestFocus();
+  }
+
+  Future<void> toggleLike(CommentEntity comment) async {
+    if (!_busy.add(comment.id)) return;
+    _refresh();
+    final result = await toggleLikeUseCase(comment.postId, comment.id);
+    _busy.remove(comment.id);
+    result.fold((failure) => _refresh(failure.massage), (_) => _refresh());
+  }
+
+  Future<void> addComment(
+      String text, SocialEntity post, UserEntity currentUser) async {
+    if (_sending || text.trim().isEmpty || state is! CommentsLoaded) return;
+    _sending = true;
+    _refresh();
+    final now = DateTime.now();
+    final comment = CommentEntity(
+        id: '${currentUser.uid}_${now.microsecondsSinceEpoch}',
+        postId: post.id,
+        userId: currentUser.uid,
+        userName: currentUser.name,
+        userImage: currentUser.profilePicUrl ?? '',
+        commentText: text.trim(),
+        parentId: _reply?.id,
+        time: now);
+    final result = await addCommentUseCase(comment);
     if (isClosed) return;
-    result.fold(
-      (failure) => emit(CommentsError(failure.massage)),
-      (_) {
-        commentController.clear();
-      },
-    );
+    _sending = false;
+    result.fold((failure) => _refresh(failure.massage), (_) {
+      commentController.clear();
+      _reply = null;
+      _refresh();
+    });
   }
 
   @override
   Future<void> close() {
+    focusNode.dispose();
     commentController.dispose();
     _commentsSubscription?.cancel();
     return super.close();

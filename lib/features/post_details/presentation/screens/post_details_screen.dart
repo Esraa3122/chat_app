@@ -18,9 +18,10 @@ class PostDetailsScreen extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: context.color.mainColor,
-      bottomNavigationBar: CommentInputBottomBar(
-        post: post,
-      ),
+      bottomNavigationBar: Padding(
+          padding:
+              EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+          child: CommentInputBottomBar(post: post)),
       body: SingleChildScrollView(
         child: hasImage
             ? Stack(
