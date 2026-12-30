@@ -1,3 +1,4 @@
+import 'package:chat_app/features/groups/presentation/screens/widgets/live_group.dart';
 import 'package:chat_app/core/app_constants/context_ext.dart';
 import 'package:chat_app/core/utils/font_details.dart';
 import 'package:chat_app/features/groups/domain/entities/groups_entity.dart';
@@ -29,7 +30,10 @@ class AppBarGroupsMessages extends StatelessWidget {
                 CustomBottomSheet.showModalBottomSheetContainer(
                   context: context,
                   backgroundColor: context.color.mainColor,
-                  widget: GroupMembersBottomSheet(group: group),
+                  widget: LiveGroup(
+                      group: group,
+                      builder: (current) =>
+                          GroupMembersBottomSheet(group: current)),
                 );
               },
               borderRadius: BorderRadius.circular(20.r),

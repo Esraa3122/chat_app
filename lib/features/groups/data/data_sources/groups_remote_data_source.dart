@@ -1,3 +1,4 @@
+import 'package:chat_app/features/groups/data/data_sources/group_directory.dart';
 import 'package:chat_app/features/groups/data/models/groups_model.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:easy_localization/easy_localization.dart';
@@ -23,8 +24,10 @@ class GroupsRemoteDataSourceImpl implements GroupsRemoteDataSource {
       required List<String> image}) async {
     String myUid = FirebaseAuth.instance.currentUser!.uid;
     String groupId = FirebaseFirestore.instance.collection("groups").doc().id;
-    DocumentSnapshot userDoc =
-        await FirebaseFirestore.instance.collection("directory").doc(myUid).get();
+    DocumentSnapshot userDoc = await FirebaseFirestore.instance
+        .collection("directory")
+        .doc(myUid)
+        .get();
     String myName = "unknown".tr();
     String myImage = "";
     if (userDoc.exists && userDoc.data() != null) {
@@ -63,24 +66,24 @@ class GroupsRemoteDataSourceImpl implements GroupsRemoteDataSource {
   @override
   Stream<List<GroupsModel>> getGroups() {
     String myUid = FirebaseAuth.instance.currentUser!.uid;
-    return FirebaseFirestore.instance
+    final rooms = FirebaseFirestore.instance
         .collection("groups")
         .where("members", arrayContains: myUid)
         .snapshots()
         .map((snapshot) {
-          List<GroupsModel> groups = snapshot.docs
-              .map((doc) => GroupsModel.fromJson(doc.data()))
-              .toList();
+      List<GroupsModel> groups =
+          snapshot.docs.map((doc) => GroupsModel.fromJson(doc.data())).toList();
 
-          groups.sort((a, b) {
-            int timeA = int.tryParse(a.lastMessageTime) ?? 0;
-            int timeB = int.tryParse(b.lastMessageTime) ?? 0;
-            
-            return timeB.compareTo(timeA);
-          });
+      groups.sort((a, b) {
+        int timeA = int.tryParse(a.lastMessageTime) ?? 0;
+        int timeB = int.tryParse(b.lastMessageTime) ?? 0;
 
-          return groups;
+        return timeB.compareTo(timeA);
+      });
+
+      return groups;
     });
+    return GroupDirectory(FirebaseFirestore.instance).bind(rooms);
   }
 
   @override

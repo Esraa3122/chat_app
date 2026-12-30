@@ -30,17 +30,15 @@ class GroupsRepositoryImp implements GroupsRepository {
   }
 
   @override
-  Stream<Either<Failure, List<GroupsEntity>>> getGroups() {
-    return remoteDataSource
-        .getGroups()
-        .map<Either<Failure, List<GroupsEntity>>>(
-      (groupsModelList) {
-        return Right(groupsModelList);
-      },
-    ).handleError((e) {
+  Stream<Either<Failure, List<GroupsEntity>>> getGroups() async* {
+    try {
+      await for (final groups in remoteDataSource.getGroups()) {
+        yield Right(groups);
+      }
+    } catch (e) {
       printFirebaseError(e);
-      return Left(ServerFailure(e.toString()));
-    });
+      yield Left(ServerFailure(e.toString()));
+    }
   }
 
   @override

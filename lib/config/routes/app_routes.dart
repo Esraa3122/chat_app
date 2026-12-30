@@ -1,3 +1,4 @@
+import 'package:chat_app/features/groups/presentation/screens/widgets/live_group.dart';
 import 'package:chat_app/config/app/upload_image/presentation/manager/cubit/upload_image_cubit.dart';
 import 'package:chat_app/config/routes/based_rout.dart';
 import 'package:chat_app/core/helpers/shared_prefrences.dart';
@@ -232,7 +233,7 @@ class AppRoutes {
             child: BlocProvider(
               create: (context) =>
                   getIt<MessegeGroupCubit>()..getMessages(group.id),
-              child: MessageGroupsScreen(group: group),
+              child: LiveGroup(group: group, builder: (current) => MessageGroupsScreen(group: current)),
             ),
           );
         },

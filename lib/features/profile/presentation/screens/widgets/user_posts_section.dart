@@ -1,3 +1,6 @@
+import 'package:chat_app/core/app_constants/context_ext.dart';
+import 'package:chat_app/core/utils/app_images.dart';
+import 'package:lottie/lottie.dart';
 import 'package:chat_app/config/routes/app_routes.dart';
 import 'package:chat_app/features/social/presentation/manager/social_cubit/social_cubit.dart';
 import 'package:chat_app/features/social/presentation/screens/widgets/posts/post_card.dart';
@@ -17,7 +20,7 @@ class UserPostsSection extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocBuilder<SocialCubit, SocialState>(
       builder: (context, state) {
-        if (state is SocialLoaded) {
+        if (state is SocialLoaded || state is SocialActionSuccess) {
           final cubit = context.read<SocialCubit>();
           final userPosts =
               cubit.allPosts.where((post) => post.userId == userId).toList();
@@ -26,7 +29,17 @@ class UserPostsSection extends StatelessWidget {
             return Center(
               child: Padding(
                 padding: EdgeInsets.symmetric(vertical: 20.h),
-                child: CustomTextWidget(text: "no_posts_yet".tr()),
+                child: Column(mainAxisSize: MainAxisSize.min, children: [
+                  Lottie.asset(AppImages.nonDataFound,
+                      height: 155,
+                      fit: BoxFit.contain,
+                      animate: !MediaQuery.disableAnimationsOf(context),
+                      errorBuilder: (_, __, ___) =>
+                          const Icon(Icons.article_outlined, size: 56)),
+                  CustomTextWidget(
+                      text: "no_posts_yet".tr(),
+                      textStyle: TextStyle(color: context.color.textColor)),
+                ]),
               ),
             );
           }

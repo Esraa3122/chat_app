@@ -7,7 +7,7 @@ import 'package:flutter/material.dart';
 class AppVersionText extends StatelessWidget {
   const AppVersionText({super.key});
 
-  static const String version = '1.2.1';
+  static const String version = '1.3.0';
 
   @override
   Widget build(BuildContext context) {

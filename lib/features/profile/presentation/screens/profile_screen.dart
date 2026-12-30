@@ -26,12 +26,14 @@ class ProfileScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocListener<UploadImageCubit, UploadImageState>(
-      listener: (context, uploadState) {
+      listener: (context, uploadState) async {
         if (uploadState is UploadImageStateSuccess) {
           final newUrl = uploadState.uploadImageEntities.photo;
           if (newUrl != null) {
-            BlocProvider.of<ProfileCubit>(context).updateProfilePicture(newUrl);
-          }
+            final profile=context.read<ProfileCubit>();
+            await profile.updateProfilePicture(newUrl);
+            if(!context.mounted||profile.state is! ProfileUpdateSuccess)return;
+          }else{return;}
           AlertService().showAlert(
               context: context,
               subtitle: "the_image_has_been_uploaded_successfully".tr(),
