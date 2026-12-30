@@ -22,7 +22,7 @@ service cloud.firestore {
         && request.resource.data.read.size() > 0;
     }
     function toggle(listKey, countKey) {
-      let before = resource.data[listKey];
+      let before = resource.data.get(listKey, []);
       let after = request.resource.data[listKey];
       let uid = request.auth.uid;
       return changedOnly([listKey, countKey]) && after is list
@@ -31,9 +31,40 @@ service cloud.firestore {
           || (!(uid in before) && after == before.concat([uid])));
     }
 
+    // A profile and the single owner of its canonical number must change together.
+    function holdsNumber(uid, profile) {
+      let key = profile.phone_key;
+      return profile.phone_version == 2 && key is string && key.matches('[1-9][0-9]{7,14}')
+        && profile.country_code.matches('[+][1-9][0-9]{0,3}')
+        && profile.phone.matches('[0-9]{6,14}')
+        && (profile.country_code == '+39' || !profile.phone.matches('0.*'))
+        && (profile.country_code != '+20' || profile.phone.matches('1[0-9]{9}'))
+        && '+' + key == profile.country_code + profile.phone
+        && getAfter(/databases/$(database)/documents/phoneOwners/$(key)).data.uid == uid;
+    }
+    // Public OAuth identifier only. No client-side writes or listing.
+    match /appConfig/google {
+      allow get: if resource.data.keys().hasOnly(['webClientId'])
+        && resource.data.webClientId is string;
+    }
     match /users/{uid} {
       allow get: if owns(uid);
-      allow create, update: if owns(uid) && request.resource.data.uid == uid;
+      allow create: if owns(uid) && request.resource.data.uid == uid && holdsNumber(uid, request.resource.data);
+      allow update: if owns(uid) && request.resource.data.uid == uid
+        && (changedOnly(['profile_pic_url']) ||
+          (holdsNumber(uid, request.resource.data) &&
+            (resource.data.get('phone_version', 1) != 2 ||
+              resource.data.phone_key == request.resource.data.phone_key ||
+              !existsAfter(/databases/$(database)/documents/phoneOwners/$(resource.data.phone_key)))));
+    }
+    match /phoneOwners/{number} {
+      allow get: if signedIn() && number.matches('[1-9][0-9]{7,14}');
+      allow create: if signedIn() && request.resource.data.keys().hasOnly(['uid'])
+        && owns(request.resource.data.uid)
+        && getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data.phone_key == number
+        && getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data.phone_version == 2;
+      allow delete: if owns(resource.data.uid)
+        && getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data.phone_key != number;
     }
     match /directory/{uid} {
       allow read: if signedIn();
@@ -45,9 +76,7 @@ service cloud.firestore {
     match /phoneLookup/{number}/entries/{uid} {
       allow get: if signedIn();
       allow list: if signedIn() && request.query.limit <= 10;
-      allow create, update: if owns(uid) && number.matches('[0-9]{7,15}')
-        && request.resource.data.keys().hasOnly(['uid']) && request.resource.data.uid == uid
-        && getAfter(/databases/$(database)/documents/users/$(uid)).data.phone_key == number;
+      // Legacy versions may read their index. All new reservations use phoneOwners.
       allow delete: if owns(uid);
     }
     match /chats/{id} {
@@ -108,13 +137,23 @@ service cloud.firestore {
         allow read: if signedIn() && exists(/databases/$(database)/documents/posts/$(id));
         allow create: if owns(request.resource.data.user_id) && request.resource.data.id == commentId
           && request.resource.data.post_id == id
+          && request.resource.data.get('liked_by', []) == []
+          && request.resource.data.get('likes_count', 0) == 0
+          && (!('parent_id' in request.resource.data) ||
+             (request.resource.data.parent_id is string
+              && request.resource.data.parent_id.matches('[^/]{1,256}')
+              && exists(/databases/$(database)/documents/posts/$(id)/comments/$(request.resource.data.parent_id))))
           && getAfter(/databases/$(database)/documents/posts/$(id)).data.last_comment_id == commentId;
+        allow update: if signedIn() && exists(/databases/$(database)/documents/posts/$(id))
+          && toggle('liked_by','likes_count');
       }
     }
     match /stories/{id} {
       allow read: if signedIn();
       allow create: if owns(request.resource.data.userId) && request.resource.data.id == id
         && request.resource.data.createdAt == request.time;
+      allow update: if owns(resource.data.userId)
+        && changedOnly(['text','type','imageUrl','backgroundColor','gradientColors']);
       allow delete: if owns(resource.data.userId);
     }
   }

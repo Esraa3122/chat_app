@@ -1,3 +1,4 @@
+import 'package:chat_app/core/validations/phone_number.dart';
 import 'package:chat_app/features/sign_up/data/data_sources/profile_store.dart';
 import 'package:chat_app/features/chats/data/models/chats_model.dart';
 import 'package:chat_app/features/sign_up/data/models/user_model.dart';
@@ -6,16 +7,16 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
 abstract class ChatsRemoteDataSource {
-  Future<ChatsModel> createChat({required String phone});
+  Future<ChatsModel> createChat({required PhoneNumber phone});
   Stream<List<ChatsModel>> getChatsList();
-  Future<List<UserModel>> searchUserByPhone({required String phone});
+  Future<List<UserModel>> searchUserByPhone({required PhoneNumber phone});
 }
 
 class ChatsRemoteDataSourceImpl implements ChatsRemoteDataSource {
   ChatsRemoteDataSourceImpl();
 
   @override
-  Future<ChatsModel> createChat({required String phone}) async {
+  Future<ChatsModel> createChat({required PhoneNumber phone}) async {
     FirebaseFirestore firestore = FirebaseFirestore.instance;
     String myUid = _requireUid();
 
@@ -76,7 +77,8 @@ class ChatsRemoteDataSourceImpl implements ChatsRemoteDataSource {
         String fImage = "";
 
         if (friendId.isNotEmpty) {
-          var userDoc = await firestore.collection('directory').doc(friendId).get();
+          var userDoc =
+              await firestore.collection('directory').doc(friendId).get();
           if (userDoc.exists) {
             fName = userDoc['name'] ?? "Unknown";
             fImage = userDoc['profile_pic_url'] ?? '';
@@ -103,17 +105,20 @@ class ChatsRemoteDataSourceImpl implements ChatsRemoteDataSource {
       }
 
       chatsList.sort((a, b) {
-  DateTime timeA = a.lastMessageTime ?? DateTime.fromMillisecondsSinceEpoch(0);
-  DateTime timeB = b.lastMessageTime ?? DateTime.fromMillisecondsSinceEpoch(0);
-  
-  return timeB.compareTo(timeA); 
-});
+        DateTime timeA =
+            a.lastMessageTime ?? DateTime.fromMillisecondsSinceEpoch(0);
+        DateTime timeB =
+            b.lastMessageTime ?? DateTime.fromMillisecondsSinceEpoch(0);
+
+        return timeB.compareTo(timeA);
+      });
       return chatsList;
     });
   }
 
   @override
-  Future<List<UserModel>> searchUserByPhone({required String phone}) async {
+  Future<List<UserModel>> searchUserByPhone(
+      {required PhoneNumber phone}) async {
     FirebaseFirestore firestore = FirebaseFirestore.instance;
 
     return ProfileStore(firestore).findByPhone(phone, _requireUid());

@@ -1,3 +1,4 @@
+import 'package:chat_app/core/validations/phone_number.dart';
 import 'package:chat_app/core/error/failures.dart';
 import 'package:chat_app/features/sign_up/domain/entities/user_entity.dart';
 import 'package:chat_app/features/sign_up/domain/repositories/sign_up_repository.dart';
@@ -9,10 +10,9 @@ class GoogleSignInUseCase {
   GoogleSignInUseCase({required this.signUpRepository});
 
   Future<Either<Failure, UserEntity>> call(
-      {required String phone, required String countryCode}) async {
+      {required RequestPhone requestPhone}) async {
     return await signUpRepository.signInWithGoogle(
-      phone: '',
-      countryCode: countryCode,
+      requestPhone: requestPhone,
     );
   }
 }

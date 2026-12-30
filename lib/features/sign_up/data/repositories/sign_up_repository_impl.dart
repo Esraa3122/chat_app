@@ -1,3 +1,6 @@
+import 'package:google_sign_in/google_sign_in.dart';
+import 'package:chat_app/features/sign_up/data/data_sources/profile_store.dart';
+import 'package:chat_app/core/validations/phone_number.dart';
 import 'package:chat_app/core/error/failures.dart';
 import 'package:chat_app/core/error/firebase_error_logger.dart';
 import 'package:chat_app/features/sign_up/data/data_sources/sign_up_remote_data_source.dart';
@@ -13,19 +16,19 @@ class SignUpRepositoryImpl extends SignUpRepository {
   SignUpRepositoryImpl({required this.remoteDataSource});
 
   @override
-  Future<Either<Failure, UserEntity>> signUp({
-    required String email,
-    required String password,
-    required String name,
-    required String phone,
-    required String countryCode
-  }) async {
+  Future<Either<Failure, UserEntity>> signUp(
+      {required String email,
+      required String password,
+      required String name,
+      required String phone,
+      required String countryCode}) async {
     try {
       final userModel = await remoteDataSource.createUserWithEmailAndPassword(
         email: email,
         password: password,
         name: name,
-        phone: phone, countryCode: countryCode,
+        phone: phone,
+        countryCode: countryCode,
       );
       return right(userModel);
     } on FirebaseAuthException catch (e, stackTrace) {
@@ -33,7 +36,8 @@ class SignUpRepositoryImpl extends SignUpRepository {
       if (e.code == 'weak-password') {
         return left(ServerFailure('the_password_provided_is_too_weak'.tr()));
       } else if (e.code == 'email-already-in-use') {
-        return left(ServerFailure('the_account_already_exists_for_that_email'.tr()));
+        return left(
+            ServerFailure('the_account_already_exists_for_that_email'.tr()));
       }
       return left(ServerFailure('there_was_an_error ${e.message}'.tr()));
     } catch (e, stackTrace) {
@@ -42,18 +46,28 @@ class SignUpRepositoryImpl extends SignUpRepository {
     }
   }
 
-   @override
+  @override
   Future<Either<Failure, UserEntity>> signInWithGoogle(
-      {required String phone, required String countryCode}) async {
+      {required RequestPhone requestPhone}) async {
     try {
-      final userModel = await remoteDataSource.signInWithGoogle(
-        phone: phone,
-        countryCode: countryCode,
-      );
-      return right(userModel);
-    } catch (e, stackTrace) {
-      printFirebaseError(e, stackTrace);
+      return right(
+          await remoteDataSource.signInWithGoogle(requestPhone: requestPhone));
+    } on PhoneFailure catch (e) {
       return left(ServerFailure(e.toString()));
+    } on GoogleSignInException catch (e) {
+      final configuration =
+          e.code == GoogleSignInExceptionCode.clientConfigurationError ||
+              e.code == GoogleSignInExceptionCode.providerConfigurationError;
+      return left(ServerFailure(
+          (configuration ? 'google_config' : 'google_failed').tr()));
+    } on FirebaseAuthException catch (e) {
+      return left(ServerFailure(
+          (e.code == 'operation-not-allowed' || e.code == 'invalid-credential'
+                  ? 'google_config'
+                  : 'google_failed')
+              .tr()));
+    } catch (_) {
+      return left(ServerFailure('google_failed'.tr()));
     }
   }
 }

@@ -307,5 +307,18 @@
     "media_rejected": "Upload rejected. Check the file format and upload preset.",
     "media_failed": "Upload failed. Check your connection and try again.",
     "image_invalid": "Choose JPG, PNG or WebP up to 10 MB.",
-    "user_not_logged_in": "Sign in to continue."
+    "user_not_logged_in": "Sign in to continue.",
+    "story_gradient": "Gradient",
+    "phone_in_use": "That number is already linked to an account. Sign in or use another number.",
+    "registration_cleanup": "Check your phone number. Your sign-in account may still exist.",
+    "profile_rules": "The profile could not be saved. Check the Firestore rules.",
+    "comment_reply": "Reply",
+    "replying_to_comment": "Replying to",
+    "unlike_comment": "Unlike",
+    "comment_save_error": "Could not save. Check your connection and try again.",
+    "cancel_comment_reply": "Cancel reply",
+    "google_profile_phone": "Add your phone number once so friends can find you.",
+    "google_config": "Google sign-in needs the Firebase OAuth client and app signing fingerprint.",
+    "google_failed": "Could not sign in with Google. Check your connection and try again.",
+    "google_cancelled": "Google sign-in did not finish. You can try again."
 }

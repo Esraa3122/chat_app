@@ -110,9 +110,7 @@ class _AddFriendScreenState extends State<AddFriendScreen> {
                               .updateCountryCode(countryCode.dialCode ?? '+20');
                         },
                         onChangeTextField: (value) {
-                          if (value.isNotEmpty && value.length > 9) {
-                            createChatsCubit.searchUsers(value.trim());
-                          }
+                          createChatsCubit.searchUsers(value.trim());
                         },
                       ),
                     ),

@@ -1,3 +1,4 @@
+import 'package:chat_app/core/validations/phone_number.dart';
 import 'package:chat_app/core/error/failures.dart';
 import 'package:chat_app/features/sign_up/domain/entities/user_entity.dart';
 import 'package:dartz/dartz.dart';
@@ -10,5 +11,5 @@ abstract class SignUpRepository {
       required String phone,
       required String countryCode});
   Future<Either<Failure, UserEntity>> signInWithGoogle(
-      {required String phone, required String countryCode});
+      {required RequestPhone requestPhone});
 }

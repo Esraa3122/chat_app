@@ -1,3 +1,4 @@
+import 'package:chat_app/core/validations/phone_number.dart';
 import 'package:chat_app/features/sign_up/data/data_sources/profile_store.dart';
 import 'package:chat_app/core/services/google_sign_in_service.dart';
 import 'package:chat_app/features/sign_up/data/models/user_model.dart';
@@ -12,11 +13,36 @@ abstract class SignUpRemoteDataSource {
       required String name,
       required String phone,
       required String countryCode});
-  Future<UserModel> signInWithGoogle(
-      {required String phone, required String countryCode});
+  Future<UserModel> signInWithGoogle({required RequestPhone requestPhone});
 }
 
 class SignUpRemoteDataSourceImpl extends SignUpRemoteDataSource {
+  Future<void> _saveNew(UserModel profile, UserCredential credential,
+      {required bool created}) async {
+    try {
+      await ProfileStore(FirebaseFirestore.instance)
+          .save(profile, create: true);
+    } catch (error) {
+      // Roll back only a newly-created Auth user after a definitive rejection.
+      final rejected = error is PhoneFailure ||
+          (error is FirebaseException && error.code == 'permission-denied');
+      if (created && rejected) {
+        try {
+          await credential.user!.delete();
+        } on FirebaseAuthException {
+          await FirebaseAuth.instance.signOut();
+          throw const PhoneFailure('registration_cleanup');
+        }
+      } else {
+        await FirebaseAuth.instance.signOut();
+      }
+      if (error is FirebaseException && error.code == 'permission-denied') {
+        throw const PhoneFailure('profile_rules');
+      }
+      rethrow;
+    }
+  }
+
   @override
   Future<UserModel> createUserWithEmailAndPassword(
       {required String email,
@@ -24,6 +50,7 @@ class SignUpRemoteDataSourceImpl extends SignUpRemoteDataSource {
       required String name,
       required String phone,
       required String countryCode}) async {
+    final number = ProfileStore.requirePhone(phone, countryCode);
     UserCredential userCredential =
         await FirebaseAuth.instance.createUserWithEmailAndPassword(
       email: email,
@@ -34,36 +61,22 @@ class SignUpRemoteDataSourceImpl extends SignUpRemoteDataSource {
         uid: userCredential.user!.uid,
         name: name,
         email: email,
-        phone: phone,
+        phone: number.national,
         countryCode: countryCode,
         gender: '',
         birthday: '',
         profilePicUrl: null);
 
-    try {
-      await ProfileStore(FirebaseFirestore.instance).save(userModel, create: true);
-    } on FirebaseException catch (error) {
-      // A rejected first write leaves an unusable new Auth account.
-      if (error.code == 'permission-denied') {
-        try {
-          await userCredential.user!.delete();
-        } on FirebaseAuthException {
-          await FirebaseAuth.instance.signOut();
-        }
-      } else {
-        await FirebaseAuth.instance.signOut();
-      }
-      rethrow;
-    }
+    await _saveNew(userModel, userCredential, created: true);
     return userModel;
   }
 
   @override
   Future<UserModel> signInWithGoogle(
-      {required String phone, required String countryCode}) async {
+      {required RequestPhone requestPhone}) async {
     final googleUser = await getIt<GoogleSignInService>().signIn();
     if (googleUser == null) {
-      throw Exception('Google sign in was cancelled');
+      throw const PhoneFailure('google_cancelled');
     }
 
     final googleAuth = googleUser.authentication;
@@ -82,26 +95,39 @@ class SignUpRemoteDataSourceImpl extends SignUpRemoteDataSource {
       throw Exception('Firebase sign-in failed: user is null.');
     }
 
-    final userDocRef =
-        FirebaseFirestore.instance.collection('users').doc(firebaseUser.uid);
-    final userDoc = await userDocRef.get();
-
-    if (!userDoc.exists) {
-      final userModel = UserModel(
-        uid: firebaseUser.uid,
-        name: firebaseUser.displayName ?? googleUser.displayName ?? '',
-        email: firebaseUser.email ?? googleUser.email,
-        phone: phone,
-        countryCode: countryCode,
-        gender: '',
-        birthday: '',
-        profilePicUrl: firebaseUser.photoURL ?? googleUser.photoUrl,
-      );
-
-      await ProfileStore(FirebaseFirestore.instance).save(userModel, create: true);
-      return userModel;
-    } else {
-      return UserModel.fromJson(userDoc.data()!);
+    try {
+      final doc = await FirebaseFirestore.instance
+          .collection('users')
+          .doc(firebaseUser.uid)
+          .get();
+      if (doc.exists) return UserModel.fromJson(doc.data()!);
+      // Only a new profile needs a number. Never overwrite a returning user's data.
+      final number = await requestPhone();
+      if (number == null) {
+        if (userCredential.additionalUserInfo?.isNewUser == true) {
+          await firebaseUser.delete();
+        }
+        throw const PhoneFailure('google_cancelled');
+      }
+      final profile = UserModel(
+          uid: firebaseUser.uid,
+          name: firebaseUser.displayName ??
+              googleUser.displayName ??
+              googleUser.email.split('@').first,
+          email: firebaseUser.email ?? googleUser.email,
+          phone: number.national,
+          countryCode: '+${number.dial}',
+          gender: '',
+          birthday: '',
+          profilePicUrl: firebaseUser.photoURL ?? googleUser.photoUrl);
+      await _saveNew(profile, userCredential,
+          created: userCredential.additionalUserInfo?.isNewUser == true);
+      return profile;
+    } catch (_) {
+      if (FirebaseAuth.instance.currentUser?.uid == firebaseUser.uid) {
+        await FirebaseAuth.instance.signOut();
+      }
+      rethrow;
     }
   }
 }

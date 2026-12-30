@@ -33,6 +33,7 @@ void main() {
       'name': 'Demo',
       'profile_pic_url': null,
     });
-    expect(ProfileStore.phoneKey('012 345-67890'), user.phone);
+    expect(
+        ProfileStore.requirePhone('012 345-67890', '+20').key, '201234567890');
   });
 }

@@ -1,3 +1,4 @@
+import 'package:chat_app/core/validations/phone_number.dart';
 import 'package:chat_app/core/utils/app_colors.dart';
 import 'package:chat_app/core/utils/font_details.dart';
 import 'package:chat_app/features/profile/presentation/manager/cubit/profile_cubit.dart';
@@ -13,6 +14,7 @@ class ActionEditButtons extends StatelessWidget {
   const ActionEditButtons({
     super.key,
     required this.formKey,
+    required this.countryCode,
     required this.widget,
     required this.nameController,
     required this.phoneController,
@@ -21,6 +23,7 @@ class ActionEditButtons extends StatelessWidget {
     required this.emailController,
   });
 
+  final String countryCode;
   final GlobalKey<FormState> formKey;
   final CreateBottomSheet widget;
   final TextEditingController nameController;
@@ -47,14 +50,13 @@ class ActionEditButtons extends StatelessWidget {
             btnHeight: 50.h,
             text: 'cancel'.tr(),
             textStyle: TextStyle(
-              color: ColorsDark.white, 
+              color: ColorsDark.white,
               fontSize: FontDetails.fontSizeS,
               fontWeight: FontDetails.semiBoldFontWeight,
             ),
           ),
         ),
         SizedBox(width: 20.w),
-        
         Expanded(
           child: CustomElevatedButtonWidget(
             style: ElevatedButton.styleFrom(
@@ -64,23 +66,37 @@ class ActionEditButtons extends StatelessWidget {
                   borderRadius: BorderRadius.circular(30.r)),
               elevation: 0,
             ),
-            onPressed: () {
+            onPressed: () async {
+              final profile = context.read<ProfileCubit>();
+              if (profile.state is ProfileUpdateLoading) return;
               if (formKey.currentState!.validate()) {
+                final number =
+                    PhoneNumber.parse(phoneController.text, countryCode);
+                if (number == null) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(content: Text('enter_valid_number'.tr())));
+                  return;
+                }
                 final updatedUser = UserModel(
                   uid: widget.currentUser.uid,
                   name: nameController.text,
-                  phone: phoneController.text,
+                  phone: number.national,
                   gender: genderController.text,
                   birthday: birthdayController.text,
                   email: emailController.text,
-                  countryCode: widget.currentUser.countryCode,
+                  countryCode: countryCode,
                   profilePicUrl: widget.currentUser.profilePicUrl,
                 );
 
-                BlocProvider.of<ProfileCubit>(context)
-                    .updateUserData(updatedUser);
-
-                Navigator.pop(context);
+                await profile.updateUserData(updatedUser);
+                if (!context.mounted) return;
+                final result = profile.state;
+                if (result is ProfileUpdateError) {
+                  ScaffoldMessenger.of(context)
+                      .showSnackBar(SnackBar(content: Text(result.message)));
+                } else if (result is ProfileLoaded) {
+                  Navigator.pop(context);
+                }
               }
             },
             btnWidth: 0.w,

@@ -29,11 +29,13 @@ class _CreateDonorBottomSheetState extends State<CreateBottomSheet> {
   final TextEditingController birthdayController = TextEditingController();
   final TextEditingController emailController = TextEditingController();
 
+  late String selectedCode;
   final formKey = GlobalKey<FormState>();
 
   @override
   void initState() {
     super.initState();
+    selectedCode=widget.currentUser.countryCode;
     nameController.text = widget.currentUser.name;
     phoneController.text = widget.currentUser.phone;
     genderController.text = widget.currentUser.gender;
@@ -116,9 +118,9 @@ class _CreateDonorBottomSheetState extends State<CreateBottomSheet> {
                       children: [
                         CountryCodePicker(
                           onChanged: (CountryCode countryCode) {
-                            (countryCode.dialCode ?? '+20');
+                            setState(()=>selectedCode=countryCode.dialCode ?? '+20');
                           },
-                          initialSelection: 'EG',
+                          initialSelection: selectedCode,
                           favorite: const ['+20', 'EG', '+44', 'GB'],
                           showCountryOnly: false,
                           showOnlyCountryWhenClosed: false,
@@ -202,6 +204,7 @@ class _CreateDonorBottomSheetState extends State<CreateBottomSheet> {
               SizedBox(height: 30.h),
               ActionEditButtons(
                   formKey: formKey,
+                  countryCode:selectedCode,
                   widget: widget,
                   nameController: nameController,
                   phoneController: phoneController,

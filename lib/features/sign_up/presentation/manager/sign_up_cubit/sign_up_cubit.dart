@@ -1,3 +1,4 @@
+import 'package:chat_app/core/validations/phone_number.dart';
 import 'package:bloc/bloc.dart';
 import 'package:chat_app/core/helpers/shared_prefrences.dart';
 import 'package:chat_app/features/sign_up/domain/use_cases/google_login_use_case.dart';
@@ -11,7 +12,11 @@ class SignUpCubit extends Cubit<SignUpState> {
   final SignUpUseCase signUpUseCase;
   final GoogleSignInUseCase googleSignInUseCase;
   final CacheHelper cacheHelper;
-  SignUpCubit({required this.signUpUseCase, required this.googleSignInUseCase, required this.cacheHelper}) : super(SignUpInitial());
+  SignUpCubit(
+      {required this.signUpUseCase,
+      required this.googleSignInUseCase,
+      required this.cacheHelper})
+      : super(SignUpInitial());
 
   bool isPasswordVisible = false;
   bool isTermsAccepted = false;
@@ -71,24 +76,17 @@ class SignUpCubit extends Cubit<SignUpState> {
     );
   }
 
-  Future<void> signInWithGoogle() async {
+  Future<void> signInWithGoogle(RequestPhone requestPhone) async {
+    if (state is GoogleSignInLoading || state is SignUpLoading) return;
     emit(GoogleSignInLoading());
-
-    var result = await googleSignInUseCase.call(
-      phone: phoneController.text.trim(),
-      countryCode: selectedCountryCode,
-    );
-
-    result.fold(
-      (failure) {
-        emit(GoogleSignInFailure(
-            errorMessage: failure.massage)); 
-      },
-      (success) async{
-        await cacheHelper.saveData(key: 'isLoggedIn', val: true); 
-        await cacheHelper.saveData(key: 'uid', val: success.uid);
-        emit(GoogleSignInSuccess());
-      },
-    );
+    final result = await googleSignInUseCase(requestPhone: requestPhone);
+    if (isClosed) return;
+    await result.fold<Future<void>>((failure) async {
+      emit(GoogleSignInFailure(errorMessage: failure.massage));
+    }, (user) async {
+      await cacheHelper.saveData(key: 'uid', val: user.uid);
+      await cacheHelper.saveData(key: 'isLoggedIn', val: true);
+      if (!isClosed) emit(GoogleSignInSuccess());
+    });
   }
 }

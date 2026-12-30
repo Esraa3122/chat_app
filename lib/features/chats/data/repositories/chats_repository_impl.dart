@@ -1,3 +1,4 @@
+import 'package:chat_app/core/validations/phone_number.dart';
 import 'package:chat_app/core/error/failures.dart';
 import 'package:chat_app/core/error/firebase_error_logger.dart';
 import 'package:chat_app/features/chats/data/data_sources/create_chats_remote_data_source.dart';
@@ -16,10 +17,9 @@ class ChatsRepositoryImpl implements ChatsRepositories {
 
   @override
   Future<Either<Failure, ChatsEntity>> createChat(
-      {required String phone}) async {
+      {required PhoneNumber phone}) async {
     try {
-      final createChat =
-          await chatsRemoteDataSource.createChat(phone: phone);
+      final createChat = await chatsRemoteDataSource.createChat(phone: phone);
 
       return Right(createChat);
     } catch (e, stackTrace) {
@@ -32,7 +32,8 @@ class ChatsRepositoryImpl implements ChatsRepositories {
   Stream<Either<Failure, List<ChatsEntity>>> getChatsList() async* {
     try {
       await for (var modelsList in chatsRemoteDataSource.getChatsList()) {
-        final chatList = modelsList.map((model) => model as ChatsEntity).toList();
+        final chatList =
+            modelsList.map((model) => model as ChatsEntity).toList();
         yield Right(chatList);
       }
     } catch (error, stackTrace) {
@@ -40,12 +41,13 @@ class ChatsRepositoryImpl implements ChatsRepositories {
       yield Left(ServerFailure(error.toString()));
     }
   }
-  
+
   @override
-  Future<Either<Failure, List<UserEntity>>> searchUserByPhone({required String phone}) async {
+  Future<Either<Failure, List<UserEntity>>> searchUserByPhone(
+      {required PhoneNumber phone}) async {
     try {
       final users = await chatsRemoteDataSource.searchUserByPhone(phone: phone);
-      
+
       return Right(users);
     } catch (e, stackTrace) {
       printFirebaseError(e, stackTrace);

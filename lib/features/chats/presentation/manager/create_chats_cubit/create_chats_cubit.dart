@@ -1,3 +1,4 @@
+import 'package:chat_app/core/validations/phone_number.dart';
 import 'package:chat_app/features/chats/domain/use_cases/create_chats_use_case.dart';
 import 'package:chat_app/features/chats/domain/use_cases/search_chats_use_case.dart';
 import 'package:chat_app/features/sign_up/domain/entities/user_entity.dart';
@@ -22,9 +23,12 @@ class CreateChatsCubit extends Cubit<CreateChatsState> {
 
   void updateCountryCode(String code) {
     selectedCountryCode.value = code;
+    searchUsers(phoneController.text);
   }
 
+  int _searchId = 0;
   Future<void> searchUsers(String phone) async {
+    final request = ++_searchId;
     if (phone.isEmpty) {
       emit(CreateChatsInitial());
       return;
@@ -32,9 +36,15 @@ class CreateChatsCubit extends Cubit<CreateChatsState> {
 
     emit(UsersSearchingState());
 
-    final fullPhoneForSearch = phone.trim();
+    final fullPhoneForSearch =
+        PhoneNumber.parse(phone, selectedCountryCode.value);
+    if (fullPhoneForSearch == null) {
+      emit(CreateChatsInitial());
+      return;
+    }
 
     final result = await searchUsersUseCase.call(fullPhoneForSearch);
+    if (isClosed || request != _searchId) return;
 
     result.fold(
       (failure) {
@@ -49,7 +59,11 @@ class CreateChatsCubit extends Cubit<CreateChatsState> {
   Future<void> createChat(String phone) async {
     emit(CreateChatsLoadingState());
 
-    final fullPhone = phone.trim();
+    final fullPhone = PhoneNumber.parse(phone, selectedCountryCode.value);
+    if (fullPhone == null) {
+      emit(CreateChatsInitial());
+      return;
+    }
 
     final result = await createChatsUseCase.call(fullPhone);
 
@@ -59,5 +73,4 @@ class CreateChatsCubit extends Cubit<CreateChatsState> {
       emit(CreateChatsSuccessState(chatsEntity: chatRoomData));
     });
   }
-
 }
