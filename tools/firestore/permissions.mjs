@@ -17,7 +17,7 @@ try {
  await env.withSecurityRulesDisabled(async admin=>{
    await setDoc(doc(admin.firestore(),'appConfig/google'),{webClientId:'123-demo.apps.googleusercontent.com'});
  });
- await yes(getDoc(doc(anon,'appConfig/google')));
+ await no(getDoc(doc(anon,'appConfig/google')));
  await no(getDocs(collection(a,'appConfig')));
  await no(updateDoc(doc(a,'appConfig/google'),{webClientId:'other'}));
  await no(deleteDoc(doc(b,'appConfig/google')));

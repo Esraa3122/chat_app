@@ -1,4 +1,3 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 
@@ -15,23 +14,20 @@ class GoogleSignInService {
             .hasMatch(client);
   }
 
-  Future<String?> _webClient() async {
-    var id = _configured.trim();
+  // A public OAuth client ID is specific to a single Firebase project.
+  static const _demoWebClient =
+      '896533594906-gi6jfmhs1m5k339l5oaf192q0pantlrv.apps.googleusercontent.com';
+
+  static String? webClientFor(String projectNumber,
+      {String override = _configured}) {
+    final id = override.trim();
     if (id.isEmpty) {
-      try {
-        final config = await FirebaseFirestore.instance
-            .doc('appConfig/google')
-            .get()
-            .timeout(const Duration(seconds: 6));
-        final value = config.data()?['webClientId'];
-        if (value is String) id = value.trim();
-      } on FirebaseException {
-        // A local build may already provide default_web_client_id through Gradle.
-        return null;
-      }
+      // Other projects use the Web client in their own google-services.json.
+      return matchesProject(_demoWebClient, projectNumber)
+          ? _demoWebClient
+          : null;
     }
-    if (id.isEmpty) return null;
-    if (!matchesProject(id, Firebase.app().options.messagingSenderId)) {
+    if (!matchesProject(id, projectNumber)) {
       throw const GoogleSignInException(
           code: GoogleSignInExceptionCode.clientConfigurationError);
     }
@@ -40,7 +36,7 @@ class GoogleSignInService {
 
   Future<void> initialize() async {
     if (!enabled || _initialized) return;
-    final id = await _webClient();
+    final id = webClientFor(Firebase.app().options.messagingSenderId);
     await GoogleSignIn.instance.initialize(serverClientId: id);
     _initialized = true;
   }

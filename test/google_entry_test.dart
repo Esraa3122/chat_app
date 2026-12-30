@@ -62,6 +62,19 @@ void main() {
             '123-a.apps.googleusercontent.com.example.org', '123'),
         isFalse);
   });
+  test('Demo OAuth configuration stays scoped to its Android project', () {
+    expect(GoogleSignInService.webClientFor('896533594906', override: ''),
+        endsWith('.apps.googleusercontent.com'));
+    expect(GoogleSignInService.webClientFor('123', override: ''), isNull);
+    expect(
+        () => GoogleSignInService.webClientFor('123',
+            override: '456-client.apps.googleusercontent.com'),
+        throwsA(isA<Exception>()));
+    expect(
+        GoogleSignInService.webClientFor('123',
+            override: '123-abc.apps.googleusercontent.com'),
+        '123-abc.apps.googleusercontent.com');
+  });
   test('Returning Google profile signs in without another phone prompt',
       () async {
     final repo = _Google()..returning = true;

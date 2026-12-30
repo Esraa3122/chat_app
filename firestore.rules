@@ -42,11 +42,6 @@ service cloud.firestore {
         && '+' + key == profile.country_code + profile.phone
         && getAfter(/databases/$(database)/documents/phoneOwners/$(key)).data.uid == uid;
     }
-    // Public OAuth identifier only. No client-side writes or listing.
-    match /appConfig/google {
-      allow get: if resource.data.keys().hasOnly(['webClientId'])
-        && resource.data.webClientId is string;
-    }
     match /users/{uid} {
       allow get: if owns(uid);
       allow create: if owns(uid) && request.resource.data.uid == uid && holdsNumber(uid, request.resource.data);

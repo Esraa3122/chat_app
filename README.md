@@ -88,8 +88,8 @@ Use synthetic data only. The shared directory contains display names, account ID
 The original Google button is available on both sign-in and registration. A new profile needs a phone number. Returning users keep their existing profile.
 
 1. Enable **Google** in Firebase Authentication and choose a support email. In Project settings, add the SHA-1 of the installed APK to the Android app. Each demo uses a temporary certificate. Use the fingerprint from that release's `Android-certificate.txt` and update it when changing builds.
-2. For the published APK, deploy the matching rules and create the Firestore document `appConfig/google` in the Firebase console. Its only field should be a string named `webClientId` containing the public **Web client ID** from the Google provider's Web SDK configuration. Restart the app. Never put an OAuth client secret in this document. Only an administrator can write it.
-3. When building locally, you can instead download the updated `google-services.json` with OAuth clients or pass `--dart-define=GOOGLE_WEB_CLIENT_ID=YOUR_WEB_CLIENT_ID`. Register your local signing certificate too. Use `--dart-define=GOOGLE_SIGN_IN=false` to hide Google sign-in.
+2. The published APK includes the public **Web client ID** for its Firebase project. The app checks the Firebase project number before using this ID. Google sign-in does not need a separate configuration document in Firestore. Never include an OAuth client secret in app code.
+3. For your own Firebase project, download the updated `google-services.json` with OAuth clients or pass `--dart-define=GOOGLE_WEB_CLIENT_ID=YOUR_WEB_CLIENT_ID`. Register your local signing certificate too. Use `--dart-define=GOOGLE_SIGN_IN=false` to hide Google sign-in.
 
 ### Upgrading to 1.3
 
