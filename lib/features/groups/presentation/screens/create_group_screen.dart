@@ -102,7 +102,7 @@ class CreateGroupScreen extends StatelessWidget {
                         duration: 600,
                         child: CustomTextWidget(
                             text: "name_group".tr(),
-                            textStyle: const TextStyle(color: ColorsLight.mainTextColor)),
+                            textStyle: TextStyle(color: context.scheme.onSurfaceVariant)),
                       ),
                       SizedBox(height: 8.w),
                       CustomFadeInRight(

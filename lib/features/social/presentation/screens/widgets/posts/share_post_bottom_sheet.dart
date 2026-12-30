@@ -41,7 +41,7 @@ class SharePostBottomSheet extends StatelessWidget {
             SizedBox(height: 16.h),
             TabBar(
               labelColor: ColorsDark.blueLight1,
-              unselectedLabelColor: ColorsLight.mainTextColor,
+              unselectedLabelColor: context.scheme.onSurfaceVariant,
               indicatorColor: ColorsDark.blueLight1,
               tabs: [
                 Tab(text: 'chats'.tr()),

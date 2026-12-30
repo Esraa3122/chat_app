@@ -53,7 +53,7 @@ class AppBarGroupsMessages extends StatelessWidget {
                 CustomTextWidget(
                   text: '${group.members.length} members',
                   textStyle: TextStyle(
-                      color: Colors.grey.shade500,
+                      color: context.scheme.onSurfaceVariant,
                       fontSize: FontDetails.fontSizeXS),
                 ),
               ],

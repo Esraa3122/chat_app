@@ -1,3 +1,4 @@
+import 'package:chat_app/core/app_constants/context_ext.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:chat_app/core/utils/app_colors.dart';
 import 'package:chat_app/core/utils/font_details.dart';
@@ -58,7 +59,7 @@ class BottomSheetStoryContant extends StatelessWidget {
                 padding: EdgeInsets.symmetric(vertical: 20.h),
                 child: Center(
                     child: CustomTextWidget(text: 'no_views_yet'.tr(),
-                        textStyle: const TextStyle(color: ColorsLight.mainTextColor))),
+                        textStyle: TextStyle(color: context.scheme.onSurfaceVariant))),
               )
             : ListView.builder(
                 shrinkWrap: true,

@@ -1,6 +1,5 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:chat_app/core/app_constants/context_ext.dart';
-import 'package:chat_app/core/utils/app_colors.dart';
 import 'package:chat_app/features/post_details/domain/entities/comment_entity.dart';
 import 'package:chat_app/features/post_details/presentation/manager/comments_cubit/comments_cubit.dart';
 import 'package:chat_app/features/profile/presentation/manager/cubit/profile_cubit.dart';
@@ -62,7 +61,7 @@ class CommentItem extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                          color: ColorsDark.blueLight2, fontSize: 12.sp)),
+                          color: context.scheme.primary, fontSize: 12.sp)),
                 Text(comment.commentText,
                     style: TextStyle(color: color, fontSize: 14.sp)),
                 Wrap(crossAxisAlignment: WrapCrossAlignment.center, children: [

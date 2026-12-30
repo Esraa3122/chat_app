@@ -105,7 +105,7 @@ class _PostEditorState extends State<PostEditor> {
                       decoration: InputDecoration(
                         hintText: 'Whats_on_your_mind'.tr(),
                         hintStyle: TextStyle(
-                            color: color.textColor!.withValues(alpha: .55)),
+                            color: context.scheme.onSurfaceVariant),
                         filled: true,
                         fillColor: color.chatBackgroundColor,
                         contentPadding: const EdgeInsets.all(16),

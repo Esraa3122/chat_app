@@ -1,3 +1,4 @@
+import 'package:chat_app/core/app_constants/context_ext.dart';
 import 'package:chat_app/features/message/domain/entities/voice_note.dart';
 import 'package:chat_app/features/message/presentation/screens/widgets/voice_player.dart';
 import 'dart:convert';
@@ -41,7 +42,7 @@ class MessageContent extends StatelessWidget {
   Widget build(BuildContext context) {
     if (type == 'voice') {
       final voice = VoiceNote.parse(message);
-      final color = isMe ? Colors.white : ColorsDark.bublechat;
+      final color = isMe ? Colors.white : context.scheme.primary;
       if (voice == null) {
         return Text('voice_invalid'.tr(), style: TextStyle(color: color));
       }
@@ -97,7 +98,7 @@ class MessageContent extends StatelessWidget {
           decoration: BoxDecoration(
             color: isMe
                 ? ColorsDark.white.withOpacity(0.15)
-                : Colors.grey.withOpacity(0.2),
+                : context.scheme.surfaceContainerHighest,
             borderRadius: BorderRadius.circular(12.r),
           ),
           child: Row(
@@ -116,7 +117,7 @@ class MessageContent extends StatelessWidget {
                       textStyle: TextStyle(
                         fontWeight: FontWeight.bold,
                         fontSize: FontDetails.fontSizeS,
-                        color: isMe ? ColorsLight.white : ColorsLight.black,
+                        color: isMe ? ColorsLight.white : context.scheme.onSurface,
                       ),
                     ),
                     CustomTextWidget(
@@ -124,7 +125,7 @@ class MessageContent extends StatelessWidget {
                       maxLines: 2,
                       textStyle: TextStyle(
                         fontSize: FontDetails.fontSizeXS,
-                        color: isMe ? Colors.white70 : Colors.grey.shade700,
+                        color: isMe ? Colors.white : context.scheme.onSurfaceVariant,
                       ),
                     ),
                   ],
@@ -146,7 +147,7 @@ class MessageContent extends StatelessWidget {
         padding: EdgeInsets.all(8.w),
         decoration: BoxDecoration(
           color:
-              isMe ? ColorsDark.white.withOpacity(0.15) : Colors.grey.shade100,
+              isMe ? ColorsDark.white.withOpacity(0.15) : context.scheme.surfaceContainerHighest,
           borderRadius: BorderRadius.circular(8.r),
         ),
         child: Row(
@@ -166,7 +167,7 @@ class MessageContent extends StatelessWidget {
                   CustomTextWidget(
                     text: contactData['name'] ?? "",
                     textStyle: TextStyle(
-                      color: isMe ? ColorsLight.white : ColorsLight.black,
+                      color: isMe ? ColorsLight.white : context.scheme.onSurface,
                       fontWeight: FontWeight.bold,
                       fontSize: FontDetails.fontSizeS,
                     ),
@@ -178,7 +179,7 @@ class MessageContent extends StatelessWidget {
                       text: contactData['phone'] ?? "",
                       textStyle: TextStyle(
                         decoration: TextDecoration.underline,
-                        color: isMe ? Colors.white70 : Colors.black54,
+                        color: isMe ? Colors.white : context.scheme.onSurfaceVariant,
                         fontSize: FontDetails.fontSizeXS,
                       ),
                     ),
@@ -248,7 +249,7 @@ class MessageContent extends StatelessWidget {
           decoration: BoxDecoration(
             color: isMe
                 ? ColorsDark.white.withOpacity(0.15)
-                : Colors.grey.shade100,
+                : context.scheme.surfaceContainerHighest,
             borderRadius: BorderRadius.circular(12.r),
             border: Border.all(color: ColorsDark.blueLight1.withOpacity(0.3)),
           ),
@@ -258,14 +259,14 @@ class MessageContent extends StatelessWidget {
               Row(
                 children: [
                   Icon(Icons.repeat,
-                      size: 16.sp, color: isMe ? Colors.white70 : Colors.grey),
+                      size: 16.sp, color: isMe ? Colors.white : context.scheme.onSurfaceVariant),
                   SizedBox(width: 4.w),
                   CustomTextWidget(
                     text: "${"post_from".tr()} $userName",
                     textStyle: TextStyle(
                       fontSize: FontDetails.fontSizeXS,
                       fontWeight: FontWeight.bold,
-                      color: isMe ? Colors.white70 : Colors.grey.shade700,
+                      color: isMe ? Colors.white : context.scheme.onSurfaceVariant,
                     ),
                   ),
                 ],
@@ -281,7 +282,7 @@ class MessageContent extends StatelessWidget {
                     fit: BoxFit.cover,
                     placeholder: (context, url) => Container(
                       height: 120.h,
-                      color: Colors.grey.shade200,
+                      color: context.scheme.surfaceContainerHighest,
                       child: const Center(
                         child: CircularProgressIndicator(
                             color: ColorsDark.blueLight1),
@@ -290,7 +291,7 @@ class MessageContent extends StatelessWidget {
                     errorWidget: (context, url, error) => Container(
                       height: 120.h,
                       width: double.infinity,
-                      color: Colors.grey.shade200,
+                      color: context.scheme.surfaceContainerHighest,
                       child: const Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
@@ -312,7 +313,7 @@ class MessageContent extends StatelessWidget {
                   maxLines: 3,
                   textStyle: TextStyle(
                     fontSize: FontDetails.fontSizeS,
-                    color: isMe ? ColorsLight.white : ColorsLight.black,
+                    color: isMe ? ColorsLight.white : context.scheme.onSurface,
                   ),
                 ),
             ],
@@ -376,7 +377,7 @@ class MessageContent extends StatelessWidget {
                   decoration: BoxDecoration(
                     color: isMe
                         ? ColorsDark.white.withOpacity(0.15)
-                        : Colors.grey.shade100,
+                        : context.scheme.surfaceContainerHighest,
                     borderRadius: BorderRadius.circular(8.r),
                     border: Border(
                       right:
@@ -425,8 +426,8 @@ class MessageContent extends StatelessWidget {
                                   Icon(Icons.history,
                                       size: 14.sp,
                                       color: isMe
-                                          ? Colors.white70
-                                          : Colors.grey.shade700),
+                                          ? Colors.white
+                                          : context.scheme.onSurfaceVariant),
                                   SizedBox(width: 4.w),
                                   Expanded(
                                     child: CustomTextWidget(
@@ -436,8 +437,8 @@ class MessageContent extends StatelessWidget {
                                         fontSize: FontDetails.fontSizeXS,
                                         fontWeight: FontWeight.bold,
                                         color: isMe
-                                            ? Colors.white70
-                                            : Colors.grey.shade700,
+                                            ? Colors.white
+                                            : context.scheme.onSurfaceVariant,
                                         overflow: TextOverflow.ellipsis, 
                                       ),
                                     ),
@@ -452,7 +453,7 @@ class MessageContent extends StatelessWidget {
                                   textStyle: TextStyle(
                                     fontSize: FontDetails.fontSizeXS,
                                     color:
-                                        isMe ? Colors.white70 : Colors.black54,
+                                        isMe ? Colors.white : context.scheme.onSurfaceVariant,
                                     overflow: TextOverflow.ellipsis, 
                                   ),
                                 ),
@@ -469,7 +470,7 @@ class MessageContent extends StatelessWidget {
                   text: replyText,
                   textStyle: TextStyle(
                     fontSize: FontDetails.fontSizeS,
-                    color: isMe ? ColorsLight.white : ColorsLight.black,
+                    color: isMe ? ColorsLight.white : context.scheme.onSurface,
                   ),
                 ),
               ],
@@ -507,7 +508,7 @@ class MessageContent extends StatelessWidget {
           width: 230.w,
           padding: EdgeInsets.all(10.r),
           decoration: BoxDecoration(
-            color: isMe ? ColorsDark.white.withOpacity(0.15) : Colors.grey.shade100,
+            color: isMe ? ColorsDark.white.withOpacity(0.15) : context.scheme.surfaceContainerHighest,
             borderRadius: BorderRadius.circular(12.r),
             border: Border.all(color: ColorsDark.blueLight1.withOpacity(0.3)),
           ),
@@ -516,14 +517,14 @@ class MessageContent extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  Icon(Icons.shopping_bag_outlined, size: 16.sp, color: isMe ? Colors.white70 : Colors.grey),
+                  Icon(Icons.shopping_bag_outlined, size: 16.sp, color: isMe ? Colors.white : context.scheme.onSurfaceVariant),
                   SizedBox(width: 4.w),
                   CustomTextWidget(
                     text: "product_share".tr(),
                     textStyle: TextStyle(
                       fontSize: FontDetails.fontSizeXS,
                       fontWeight: FontWeight.bold,
-                      color: isMe ? Colors.white70 : Colors.grey.shade700,
+                      color: isMe ? Colors.white : context.scheme.onSurfaceVariant,
                     ),
                   ),
                 ],
@@ -538,7 +539,7 @@ class MessageContent extends StatelessWidget {
                     width: double.infinity,
                     fit: BoxFit.cover,
                     placeholder: (context, url) => Container(
-                      height: 120.h, color: Colors.grey.shade200,
+                      height: 120.h, color: context.scheme.surfaceContainerHighest,
                       child: const Center(child: CircularProgressIndicator(color: ColorsDark.blueLight1)),
                     ),
                     errorWidget: (context, url, error) => const Icon(
@@ -552,12 +553,12 @@ class MessageContent extends StatelessWidget {
               CustomTextWidget(
                 text: productTitle,
                 maxLines: 2,
-                textStyle: TextStyle(fontSize: FontDetails.fontSizeS, fontWeight: FontWeight.bold, color: isMe ? ColorsLight.white : ColorsLight.black),
+                textStyle: TextStyle(fontSize: FontDetails.fontSizeS, fontWeight: FontWeight.bold, color: isMe ? ColorsLight.white : context.scheme.onSurface),
               ),
               SizedBox(height: 4.h),
               CustomTextWidget(
                 text: productPrice,
-                textStyle: TextStyle(fontSize: FontDetails.fontSizeS, color: ColorsDark.blueLight1, fontWeight: FontWeight.bold),
+                textStyle: TextStyle(fontSize: FontDetails.fontSizeS, color: isMe ? Colors.white : context.scheme.primary, fontWeight: FontWeight.bold),
               ),
             ],
           ),
@@ -567,7 +568,7 @@ class MessageContent extends StatelessWidget {
       return CustomTextWidget(
         text: message,
         textStyle: TextStyle(
-          color: isMe ? ColorsLight.white : ColorsLight.black,
+          color: isMe ? ColorsLight.white : context.scheme.onSurface,
           fontSize: FontDetails.fontSizeS,
         ),
       );

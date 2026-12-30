@@ -1,3 +1,4 @@
+import 'package:chat_app/core/app_constants/context_ext.dart';
 import 'dart:io';
 
 import 'package:chat_app/core/utils/app_colors.dart';
@@ -134,14 +135,14 @@ class ListViewGroupMessageBuble extends StatelessWidget {
                   padding:
                       EdgeInsets.symmetric(horizontal: 12.w, vertical: 6.h),
                   decoration: BoxDecoration(
-                    color: ColorsDark.googlebtnColor,
+                    color: context.scheme.surfaceContainer,
                     borderRadius: BorderRadius.circular(15.r),
                   ),
                   child: CustomTextWidget(
                     text: DateHelper.getChatDayHeader(msg.createdAt!),
                     textStyle: TextStyle(
                       fontSize: 12.sp,
-                      color: ColorsLight.mainTextColor,
+                      color: context.scheme.onSurfaceVariant,
                       fontWeight: FontDetails.boldFontWeight,
                     ),
                   ),

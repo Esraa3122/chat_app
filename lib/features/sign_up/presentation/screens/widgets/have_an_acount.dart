@@ -1,9 +1,9 @@
+import 'package:chat_app/core/app_constants/context_ext.dart';
 import 'package:chat_app/core/utils/font_details.dart';
 import 'package:chat_app/shared_widgets/custom_text.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:chat_app/config/routes/app_routes.dart';
-import 'package:chat_app/core/utils/app_colors.dart';
 import 'package:go_router/go_router.dart';
 
 class HaveAnAcount extends StatelessWidget {
@@ -15,7 +15,7 @@ class HaveAnAcount extends StatelessWidget {
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
         CustomTextWidget(text: "have_an_account".tr(),
-            textStyle: TextStyle(color: ColorsLight.mainTextColor, fontSize: FontDetails.fontSizeS)),
+            textStyle: TextStyle(color: context.scheme.onSurfaceVariant, fontSize: FontDetails.fontSizeS)),
         GestureDetector(
           onTap: () {
             GoRouter.of(context).pushReplacement(AppRoutes.login);
@@ -23,7 +23,7 @@ class HaveAnAcount extends StatelessWidget {
           child: CustomTextWidget(
             text: 'sign_in_here'.tr(),
             textStyle: TextStyle(
-                color: ColorsDark.blueLight2,
+                color: context.scheme.primary,
                 fontSize: FontDetails.fontSizeS,
                 fontWeight: FontDetails.boldFontWeight),
           ),

@@ -38,7 +38,7 @@ class _SearchBarProductsScreenState extends State<SearchBarProductsScreen> {
           fillColor: context.color.chatBackgroundColor,
           hintText: 'market_search'.tr(),
           hintStyle:
-              TextStyle(color: context.color.textColor!.withValues(alpha: .65)),
+              TextStyle(color: context.scheme.onSurfaceVariant),
           prefixIcon:
               Icon(Icons.search_rounded, color: context.color.textColor),
           suffixIcon: ValueListenableBuilder(

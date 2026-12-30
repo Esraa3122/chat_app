@@ -1,8 +1,8 @@
+import 'package:chat_app/core/app_constants/context_ext.dart';
 import 'package:chat_app/core/utils/font_details.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:chat_app/config/routes/app_routes.dart';
-import 'package:chat_app/core/utils/app_colors.dart';
 import 'package:chat_app/core/validations/app_validation.dart';
 import 'package:chat_app/shared_widgets/custom_text.dart';
 import 'package:chat_app/shared_widgets/custom_text_form_field.dart';
@@ -27,11 +27,11 @@ class FormLogin extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         CustomTextWidget(text: 'email_address'.tr(), textAlign: TextAlign.start,
-            textStyle: TextStyle(fontSize: FontDetails.fontSizeS, color: ColorsLight.mainTextColor)),
+            textStyle: TextStyle(fontSize: FontDetails.fontSizeS, color: context.scheme.onSurfaceVariant)),
         SizedBox(height: 8.h),
         CustomTextFormFieldWidget(
           controller: emailController,
-          hint: 'Rhebhek@gmail.com',
+          hint: 'name@example.com',
           withBorders: true,
           textInputType: TextInputType.emailAddress,
           validator: (value) => AppValidator.emailValidation(value),
@@ -41,7 +41,7 @@ class FormLogin extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             CustomTextWidget(text: 'password'.tr(),
-                textStyle: TextStyle(fontSize: FontDetails.fontSizeS, color: ColorsLight.mainTextColor)),
+                textStyle: TextStyle(fontSize: FontDetails.fontSizeS, color: context.scheme.onSurfaceVariant)),
             GestureDetector(
               onTap: () {
                 GoRouter.of(context).push(AppRoutes.forgotPassword);
@@ -49,7 +49,7 @@ class FormLogin extends StatelessWidget {
               child: CustomTextWidget(
                 text: 'forgot_password'.tr(),
                 textStyle: TextStyle(
-                    color: ColorsDark.blueLight2,
+                    color: context.scheme.primary,
                     fontSize: FontDetails.fontSizeXS,
                     fontWeight: FontDetails.boldFontWeight),
               ),
@@ -67,7 +67,7 @@ class FormLogin extends StatelessWidget {
               isPasswordVisible
                   ? Icons.visibility_outlined
                   : Icons.visibility_off_outlined,
-              color: ColorsLight.hintColor,
+              color: context.scheme.onSurfaceVariant,
             ),
             onPressed: togglePasswordVisibility,
           ),

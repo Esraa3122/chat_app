@@ -45,14 +45,7 @@ class MyAssets extends ThemeExtension<MyAssets> {
     if (other is! MyAssets) {
       return this;
     }
-    return MyAssets(
-      logoEChat: logoEChat,
-      iconSplash: iconSplash,
-      onbording: onbording,
-      onbording1: onbording1,
-      onbording2: onbording2,
-      onbording3: onbording3,
-    );
+    return t < .5 ? this : other;
   }
 
   static const MyAssets dark = MyAssets(

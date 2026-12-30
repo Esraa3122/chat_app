@@ -1,3 +1,4 @@
+import 'package:chat_app/core/app_constants/context_ext.dart';
 import 'package:chat_app/core/validations/phone_number.dart';
 import 'package:chat_app/core/utils/app_colors.dart';
 import 'package:chat_app/core/utils/font_details.dart';
@@ -39,8 +40,8 @@ class ActionEditButtons extends StatelessWidget {
         Expanded(
           child: CustomElevatedButtonWidget(
             style: ElevatedButton.styleFrom(
-              foregroundColor: ColorsDark.mainColor,
-              backgroundColor: const Color.fromARGB(255, 168, 229, 249),
+              foregroundColor: context.scheme.onSurface,
+              backgroundColor: context.scheme.surfaceContainerHighest,
               shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(30.r)),
               elevation: 0,
@@ -50,7 +51,7 @@ class ActionEditButtons extends StatelessWidget {
             btnHeight: 50.h,
             text: 'cancel'.tr(),
             textStyle: TextStyle(
-              color: ColorsDark.white,
+              color: context.scheme.onSurface,
               fontSize: FontDetails.fontSizeS,
               fontWeight: FontDetails.semiBoldFontWeight,
             ),
@@ -60,7 +61,7 @@ class ActionEditButtons extends StatelessWidget {
         Expanded(
           child: CustomElevatedButtonWidget(
             style: ElevatedButton.styleFrom(
-              backgroundColor: ColorsDark.blueLight2,
+              backgroundColor: ColorsDark.bublechat,
               foregroundColor: ColorsDark.white,
               shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(30.r)),

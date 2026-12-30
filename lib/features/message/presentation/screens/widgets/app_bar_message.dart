@@ -28,7 +28,7 @@ AppBar AppBarMessage(BuildContext context, MessageCubit cubit, String roomId) {
       padding: const EdgeInsets.all(8.0),
       child: Container(
         decoration: BoxDecoration(
-          color: ColorsDark.white.withOpacity(0.4),
+          color: context.scheme.surfaceContainer,
           shape: BoxShape.circle,
           boxShadow: [
             BoxShadow(
@@ -51,7 +51,7 @@ AppBar AppBarMessage(BuildContext context, MessageCubit cubit, String roomId) {
         padding: const EdgeInsets.all(8.0),
         child: Container(
             decoration: BoxDecoration(
-              color: ColorsDark.white.withOpacity(0.4),
+              color: context.scheme.surfaceContainer,
               shape: BoxShape.circle,
               boxShadow: [
                 BoxShadow(

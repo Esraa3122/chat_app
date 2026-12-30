@@ -27,7 +27,7 @@ AppBar AppBarGroupsMessages2(BuildContext context) {
       padding: const EdgeInsets.all(8.0),
       child: Container(
         decoration: BoxDecoration(
-          color: ColorsDark.white.withOpacity(0.4),
+          color: context.scheme.surfaceContainer,
           shape: BoxShape.circle,
           boxShadow: [
             BoxShadow(
@@ -50,7 +50,7 @@ AppBar AppBarGroupsMessages2(BuildContext context) {
         padding: const EdgeInsets.all(8.0),
         child: Container(
           decoration: BoxDecoration(
-            color: ColorsDark.white,
+            color: context.scheme.surfaceContainer,
             shape: BoxShape.circle,
             boxShadow: [
               BoxShadow(

@@ -50,7 +50,7 @@ class GroupsItem extends StatelessWidget {
             CustomTextWidget(
               text: time,
               textStyle: TextStyle(
-                color: ColorsLight.mainTextColor,
+                color: context.scheme.onSurfaceVariant,
                 fontSize: FontDetails.fontSizeXS,
                 fontWeight: FontDetails.mediumFontWeight,
               ),
@@ -66,7 +66,7 @@ class GroupsItem extends StatelessWidget {
                 child: CustomTextWidget(
                   text: message,
                   textStyle: TextStyle(
-                    color: ColorsLight.mainTextColor,
+                    color: context.scheme.onSurfaceVariant,
                     fontSize: 13.sp,
                     fontWeight: unreadCount > 0
                         ? FontDetails.mediumFontWeight
@@ -80,7 +80,7 @@ class GroupsItem extends StatelessWidget {
                 Container(
                   padding: EdgeInsets.symmetric(horizontal: 4.w, vertical: 2.h),
                   decoration: BoxDecoration(
-                    color: ColorsDark.blueLight1,
+                    color: ColorsDark.bublechat,
                     borderRadius: BorderRadius.circular(4.r),
                   ),
                   child: CustomTextWidget(

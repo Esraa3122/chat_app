@@ -1,6 +1,5 @@
 import 'package:chat_app/config/routes/app_routes.dart';
 import 'package:chat_app/core/app_constants/context_ext.dart';
-import 'package:chat_app/core/utils/app_colors.dart';
 import 'package:chat_app/core/utils/font_details.dart';
 import 'package:chat_app/features/message/presentation/manager/message_cubit/message_cubit.dart';
 import 'package:chat_app/shared_widgets/custom_text.dart';
@@ -73,8 +72,8 @@ class MoreOptionsButton extends StatelessWidget {
             padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 12.h),
             child: Row(
               children: [
-                const Icon(CupertinoIcons.trash,
-                    color: ColorsLight.mainTextColor, size: 20),
+                Icon(CupertinoIcons.trash,
+                    color: context.scheme.onSurfaceVariant, size: 20),
                 SizedBox(width: 16.w),
                 CustomTextWidget(
                   text: 'delete_chat'.tr(),
@@ -93,7 +92,7 @@ class MoreOptionsButton extends StatelessWidget {
             child: Row(
               children: [
                 Icon(CupertinoIcons.delete_left,
-                    color: ColorsLight.mainTextColor, size: 20.sp),
+                    color: context.scheme.onSurfaceVariant, size: 20.sp),
                 SizedBox(width: 16.w),
                 CustomTextWidget(
                   text: 'delete_messages'.tr(),

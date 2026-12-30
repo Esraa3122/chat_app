@@ -1,3 +1,4 @@
+import 'package:chat_app/core/app_constants/context_ext.dart';
 import 'package:chat_app/core/utils/app_colors.dart';
 import 'package:chat_app/core/utils/font_details.dart';
 import 'package:chat_app/shared_widgets/custom_text.dart';
@@ -38,8 +39,8 @@ class NavItem extends StatelessWidget {
             gradient: isSelected
                 ? const LinearGradient(
                     colors: [
-                      ColorsDark.blueLight1,
-                      ColorsDark.blueLight2,
+                      ColorsDark.bublechat,
+                      ColorsDark.blueDark,
                     ],
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
@@ -58,7 +59,7 @@ class NavItem extends StatelessWidget {
               Icon(
                 icon,
                 color:
-                    isSelected ? ColorsLight.white : ColorsLight.mainTextColor,
+                    isSelected ? ColorsLight.white : context.scheme.onSurfaceVariant,
                 size: 24.sp,
               ).animate(target: isSelected ? 1 : 0).scaleXY(end: 1.2),
               SizedBox(height: 4.h),
@@ -67,7 +68,7 @@ class NavItem extends StatelessWidget {
                 textStyle: TextStyle(
                   color: isSelected
                       ? ColorsLight.white
-                      : ColorsLight.mainTextColor,
+                      : context.scheme.onSurfaceVariant,
                   fontSize: FontDetails.fontSizeXS,
                   fontWeight: isSelected
                       ? FontDetails.semiBoldFontWeight

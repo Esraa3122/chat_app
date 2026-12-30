@@ -39,68 +39,73 @@ class MyColor extends ThemeExtension<MyColor> {
   final Color? containerLinear2;
   final Color? circleAvatarBackgroundColor;
 
-
   @override
-  ThemeExtension<MyColor> copyWith({
+  MyColor copyWith({
     Color? mainColor,
+    Color? chatBackgroundColor,
+    Color? onbordingWaveColor1,
+    Color? onbordingWaveColor2,
     Color? bluePinkDark,
     Color? bluePinkLight,
     Color? textColor,
     Color? textFormBorder,
     Color? textSplashColor,
     Color? navBarbg,
+    Color? popupMenu,
     Color? navBarSelectedTab,
     Color? containerShadow1,
     Color? containerShadow2,
     Color? containerLinear1,
     Color? containerLinear2,
     Color? circleAvatarBackgroundColor,
-  }) {
-    return MyColor(
-      mainColor: mainColor,
-      chatBackgroundColor: chatBackgroundColor,
-      onbordingWaveColor1: onbordingWaveColor1,
-      onbordingWaveColor2: onbordingWaveColor2,
-      bluePinkDark: bluePinkDark,
-      bluePinkLight: bluePinkLight,
-      textColor: textColor,
-      textFormBorder: textFormBorder,
-      textSplashColor: textSplashColor,
-      navBarbg: navBarbg,
-      navBarSelectedTab: navBarSelectedTab,
-      containerShadow1: containerShadow1,
-      containerShadow2: containerShadow2,
-      containerLinear1: containerLinear1,
-      containerLinear2: containerLinear2,
-      popupMenu: popupMenu,
-      circleAvatarBackgroundColor: circleAvatarBackgroundColor,
-    );
-  }
+  }) =>
+      MyColor(
+        mainColor: mainColor ?? this.mainColor,
+        chatBackgroundColor: chatBackgroundColor ?? this.chatBackgroundColor,
+        onbordingWaveColor1: onbordingWaveColor1 ?? this.onbordingWaveColor1,
+        onbordingWaveColor2: onbordingWaveColor2 ?? this.onbordingWaveColor2,
+        bluePinkDark: bluePinkDark ?? this.bluePinkDark,
+        bluePinkLight: bluePinkLight ?? this.bluePinkLight,
+        textColor: textColor ?? this.textColor,
+        textFormBorder: textFormBorder ?? this.textFormBorder,
+        textSplashColor: textSplashColor ?? this.textSplashColor,
+        navBarbg: navBarbg ?? this.navBarbg,
+        popupMenu: popupMenu ?? this.popupMenu,
+        navBarSelectedTab: navBarSelectedTab ?? this.navBarSelectedTab,
+        containerShadow1: containerShadow1 ?? this.containerShadow1,
+        containerShadow2: containerShadow2 ?? this.containerShadow2,
+        containerLinear1: containerLinear1 ?? this.containerLinear1,
+        containerLinear2: containerLinear2 ?? this.containerLinear2,
+        circleAvatarBackgroundColor:
+            circleAvatarBackgroundColor ?? this.circleAvatarBackgroundColor,
+      );
 
   @override
-  ThemeExtension<MyColor> lerp(
-      covariant ThemeExtension<MyColor>? other, double t) {
-    if (other is! MyColor) {
-      return this;
-    }
+  MyColor lerp(covariant MyColor? other, double t) {
+    if (other == null) return this;
     return MyColor(
-      mainColor: mainColor,
-      chatBackgroundColor: chatBackgroundColor,
-      onbordingWaveColor1: onbordingWaveColor1,
-      onbordingWaveColor2: onbordingWaveColor2,
-      bluePinkDark: bluePinkDark,
-      bluePinkLight: bluePinkLight,
-      textColor: textColor,
-      textFormBorder: textFormBorder,
-      textSplashColor: textSplashColor,
-      navBarbg: navBarbg,
-      navBarSelectedTab: navBarSelectedTab,
-      containerShadow1: containerShadow1,
-      containerShadow2: containerShadow2,
-      containerLinear1: containerLinear1,
-      containerLinear2: containerLinear2,
-      popupMenu: popupMenu,
-      circleAvatarBackgroundColor: circleAvatarBackgroundColor,
+      mainColor: Color.lerp(mainColor, other.mainColor, t),
+      chatBackgroundColor:
+          Color.lerp(chatBackgroundColor, other.chatBackgroundColor, t),
+      onbordingWaveColor1:
+          Color.lerp(onbordingWaveColor1, other.onbordingWaveColor1, t),
+      onbordingWaveColor2:
+          Color.lerp(onbordingWaveColor2, other.onbordingWaveColor2, t),
+      bluePinkDark: Color.lerp(bluePinkDark, other.bluePinkDark, t),
+      bluePinkLight: Color.lerp(bluePinkLight, other.bluePinkLight, t),
+      textColor: Color.lerp(textColor, other.textColor, t),
+      textFormBorder: Color.lerp(textFormBorder, other.textFormBorder, t),
+      textSplashColor: Color.lerp(textSplashColor, other.textSplashColor, t),
+      navBarbg: Color.lerp(navBarbg, other.navBarbg, t),
+      popupMenu: Color.lerp(popupMenu, other.popupMenu, t),
+      navBarSelectedTab:
+          Color.lerp(navBarSelectedTab, other.navBarSelectedTab, t),
+      containerShadow1: Color.lerp(containerShadow1, other.containerShadow1, t),
+      containerShadow2: Color.lerp(containerShadow2, other.containerShadow2, t),
+      containerLinear1: Color.lerp(containerLinear1, other.containerLinear1, t),
+      containerLinear2: Color.lerp(containerLinear2, other.containerLinear2, t),
+      circleAvatarBackgroundColor: Color.lerp(
+          circleAvatarBackgroundColor, other.circleAvatarBackgroundColor, t),
     );
   }
 
@@ -140,6 +145,6 @@ class MyColor extends ThemeExtension<MyColor> {
     containerLinear1: ColorsLight.pinkDark,
     containerLinear2: ColorsLight.pinkLight,
     popupMenu: ColorsLight.mainColor,
-    circleAvatarBackgroundColor: ColorsDark.backgroundColorCircleButtonblue3,
+    circleAvatarBackgroundColor: ColorsDark.bublechat,
   );
 }

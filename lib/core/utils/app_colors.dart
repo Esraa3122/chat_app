@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
 class ColorsDark {
-  static const Color mainColor = Color.fromARGB(255, 33, 33, 33);
-  static const Color chatBackgroundColor = Color(0xff2C2D3A);
+  static const Color mainColor = Color(0xff161c28);
+  static const Color chatBackgroundColor = Color(0xff101622);
   static const Color onbordingWaveColor1 = Color(0xFF292B36);
   static const Color onbordingWaveColor2 = Color(0xFF0E294B);
   static const Color blueLight1 = Color(0xff40C4FF);
@@ -12,8 +12,8 @@ class ColorsDark {
   static const Color googlebtnColor = Color(0xffF4F7FF);
   static const Color blueDark = Color(0xff0F4888);
   static const Color bublechat = Color(0xff1565C0);
-  static const Color navBarDark = Color(0xff393A4C);
-  static const Color popupMenuDark = Color(0xff4A4B62);
+  static const Color navBarDark = Color(0xff242d3d);
+  static const Color popupMenuDark = Color(0xff303949);
   static const Color white = Color(0xFFffffff);
   static const Color black1 = Color(0xff353F54);
   static const Color black2 = Color(0xff222834);

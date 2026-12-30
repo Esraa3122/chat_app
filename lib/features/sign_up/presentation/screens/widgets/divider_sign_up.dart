@@ -1,8 +1,8 @@
+import 'package:chat_app/core/app_constants/context_ext.dart';
 import 'package:chat_app/core/utils/font_details.dart';
 import 'package:chat_app/shared_widgets/custom_text.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
-import 'package:chat_app/core/utils/app_colors.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class DividerSignUp extends StatelessWidget {
@@ -12,13 +12,13 @@ class DividerSignUp extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        Expanded(child: Divider(color: ColorsLight.mainTextColor, thickness: 0.5.w)),
+        Expanded(child: Divider(color: context.scheme.onSurfaceVariant, thickness: 0.5.w)),
         Padding(
           padding: EdgeInsets.symmetric(horizontal: 16.0.w),
           child: CustomTextWidget(text: 'or_sign_up_with'.tr(),
-              textStyle: TextStyle(color: ColorsLight.mainTextColor, fontSize: FontDetails.fontSizeXS)),
+              textStyle: TextStyle(color: context.scheme.onSurfaceVariant, fontSize: FontDetails.fontSizeXS)),
         ),
-        Expanded(child: Divider(color: ColorsLight.mainTextColor, thickness: 0.5.w)),
+        Expanded(child: Divider(color: context.scheme.onSurfaceVariant, thickness: 0.5.w)),
       ],
     );
   }

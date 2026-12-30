@@ -1,3 +1,4 @@
+import 'package:chat_app/core/app_constants/context_ext.dart';
 import 'package:chat_app/config/routes/app_routes.dart';
 import 'package:chat_app/core/enum/alert_enum.dart';
 import 'package:chat_app/core/services/alert_service.dart';
@@ -7,7 +8,6 @@ import 'package:chat_app/core/validations/phone_number.dart';
 import 'package:chat_app/features/Login/presentation/screens/widgets/google_phone_dialog.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
-import 'package:chat_app/core/utils/app_colors.dart';
 import 'package:chat_app/core/utils/app_images.dart';
 import 'package:chat_app/shared_widgets/custom_text.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -57,12 +57,12 @@ class GoogleSignInButton extends StatelessWidget {
         label: CustomTextWidget(
           text: 'sign_in_with_google'.tr(),
           textStyle: TextStyle(
-              color: ColorsLight.mainTextColor,
+              color: context.scheme.onSurface,
               fontSize: FontDetails.fontSizeM,
               fontWeight: FontDetails.mediumFontWeight),
         ),
         style: OutlinedButton.styleFrom(
-          backgroundColor: ColorsDark.googlebtnColor,
+          backgroundColor: context.scheme.surfaceContainerHighest,
           side: BorderSide.none,
           padding: EdgeInsets.symmetric(vertical: 16.h),
           shape:

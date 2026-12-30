@@ -78,7 +78,7 @@ class AppBarMessage2 extends StatelessWidget {
                     text:
                         '(${userModel.countryCode}) ${userModel.phone}',
                     textStyle: TextStyle(
-                        color: Colors.grey.shade600,
+                        color: context.scheme.onSurfaceVariant,
                         fontSize: FontDetails.fontSizeXS),
                   ),
                 ),

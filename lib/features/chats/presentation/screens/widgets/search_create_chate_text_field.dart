@@ -1,5 +1,4 @@
 import 'package:chat_app/core/app_constants/context_ext.dart';
-import 'package:chat_app/core/utils/app_colors.dart';
 import 'package:chat_app/core/utils/font_details.dart';
 import 'package:chat_app/core/validations/app_validation.dart';
 import 'package:chat_app/shared_widgets/custom_text_form_field.dart';
@@ -37,18 +36,18 @@ class SearchCreateChateTextField extends StatelessWidget {
                 CountryCodePicker(
                   dialogBackgroundColor: context.color.navBarbg,
                   dialogTextStyle: TextStyle(color: context.color.textColor),
-                  barrierColor: ColorsLight.mainTextColor,
+                  barrierColor: Colors.black54,
                   headerTextStyle: TextStyle(color: context.color.textColor, fontWeight: FontDetails.boldFontWeight, fontSize: FontDetails.fontSizeM),
-                  searchDecoration: const InputDecoration(
-                    prefixIconColor: ColorsLight.hintColor,
+                  searchDecoration: InputDecoration(
+                    prefixIconColor: context.scheme.onSurfaceVariant,
                     focusedBorder: OutlineInputBorder(
-                      borderSide: BorderSide(color: ColorsLight.mainColor)
+                      borderSide: BorderSide(color: context.scheme.primary)
                     ),
                     enabledBorder: OutlineInputBorder(
-                      borderSide: BorderSide(color: ColorsLight.mainTextColor)
+                      borderSide: BorderSide(color: context.scheme.outline)
                     ),
                     border: OutlineInputBorder(
-                      borderSide: BorderSide(color: ColorsLight.mainTextColor),
+                      borderSide: BorderSide(color: context.scheme.outline),
                     ),
                   ),
                   onChanged: onChangedPicker,
@@ -59,10 +58,10 @@ class SearchCreateChateTextField extends StatelessWidget {
                   padding: EdgeInsets.zero,
                   flagWidth: 28.w,
                   textStyle: TextStyle(
-                      color: ColorsLight.mainTextColor, fontSize: 16.sp),
+                      color: context.scheme.onSurfaceVariant, fontSize: 16.sp),
                 ),
                 Icon(Icons.keyboard_arrow_down,
-                    size: 18.sp, color: ColorsLight.mainTextColor),
+                    size: 18.sp, color: context.scheme.onSurfaceVariant),
                 SizedBox(width: 5.w),
               ],
             ),

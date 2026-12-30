@@ -1,3 +1,4 @@
+import 'package:chat_app/core/app_constants/context_ext.dart';
 import 'package:chat_app/core/utils/app_colors.dart';
 import 'package:chat_app/features/more/presentation/manager/more_cubit/more_cubit.dart';
 import 'package:chat_app/features/more/presentation/screens/widgets/custom_more_tile.dart';
@@ -28,7 +29,7 @@ class SecurityMoreScreen extends StatelessWidget {
           ),
           SizedBox(width: 8.w),
           Icon(CupertinoIcons.chevron_right,
-              color: ColorsLight.black, size: 20.sp),
+              color: context.scheme.onSurface, size: 20.sp),
         ],
       ),
     );

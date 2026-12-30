@@ -1,5 +1,4 @@
 import 'package:chat_app/core/app_constants/context_ext.dart';
-import 'package:chat_app/core/utils/app_colors.dart';
 import 'package:flutter/material.dart';
 
 class SocialFloatingActionButton extends StatelessWidget {
@@ -13,7 +12,7 @@ class SocialFloatingActionButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return FloatingActionButton(
-      foregroundColor: ColorsLight.mainTextColor,
+      foregroundColor: context.scheme.onSurfaceVariant,
       backgroundColor: context.color.navBarbg,
       splashColor: context.color.textSplashColor,
       focusColor: context.color.textSplashColor,

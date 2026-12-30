@@ -3,7 +3,6 @@ import 'package:chat_app/core/utils/font_details.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import '../../core/utils/app_colors.dart';
 
 class CustomTextFormFieldWidget extends StatelessWidget {
   const CustomTextFormFieldWidget(
@@ -71,7 +70,7 @@ class CustomTextFormFieldWidget extends StatelessWidget {
           textAlign: textAlign,
           textAlignVertical: TextAlignVertical.center,
           validator: validator,
-          cursorColor: ColorsDark.blueDark,
+          cursorColor: context.scheme.primary,
           onEditingComplete: onEditingComplete,
           style: TextStyle(
             color: textColor ?? context.color.textColor,
@@ -83,7 +82,7 @@ class CustomTextFormFieldWidget extends StatelessWidget {
             prefixIcon: prefixIcon,
             hintText: hint,
             hintStyle: TextStyle(
-              color: hintColor ?? ColorsLight.hintColor,
+              color: hintColor ?? context.scheme.onSurfaceVariant,
             ),
             filled: fillColor != null,
             fillColor: fillColor,
@@ -91,7 +90,7 @@ class CustomTextFormFieldWidget extends StatelessWidget {
             border: withBorders
                 ? OutlineInputBorder(
                     borderSide: BorderSide(
-                        color: ColorsLight.mainTextColor, width: 0.5.w),
+                        color: context.scheme.outline, width: 0.5.w),
                     borderRadius: BorderRadius.circular(8.r),
                   )
                 : OutlineInputBorder(
@@ -101,7 +100,7 @@ class CustomTextFormFieldWidget extends StatelessWidget {
             focusedBorder: withBorders
                 ? OutlineInputBorder(
                     borderSide:
-                        BorderSide(color: ColorsDark.blueDark, width: 0.5.w),
+                        BorderSide(color: context.scheme.primary, width: 0.5.w),
                     borderRadius: BorderRadius.circular(8.r),
                   )
                 : OutlineInputBorder(
@@ -111,7 +110,7 @@ class CustomTextFormFieldWidget extends StatelessWidget {
             errorBorder: withBorders
                 ? OutlineInputBorder(
                     borderSide:
-                        BorderSide(color: ColorsLight.error, width: 0.5.w),
+                        BorderSide(color: context.scheme.error, width: 0.5.w),
                     borderRadius: BorderRadius.circular(22.r),
                   )
                 : OutlineInputBorder(
@@ -121,7 +120,7 @@ class CustomTextFormFieldWidget extends StatelessWidget {
             focusedErrorBorder: withBorders
                 ? OutlineInputBorder(
                     borderSide:
-                        BorderSide(color: ColorsLight.error, width: 0.5.w),
+                        BorderSide(color: context.scheme.error, width: 0.5.w),
                     borderRadius: BorderRadius.circular(8.r),
                   )
                 : OutlineInputBorder(

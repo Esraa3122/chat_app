@@ -100,7 +100,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                                 .tr(),
                         textStyle: TextStyle(
                             fontSize: FontDetails.fontSizeS,
-                            color: ColorsLight.mainTextColor,
+                            color: context.scheme.onSurfaceVariant,
                             height: 1.5.h),
                       ),
                     ),
@@ -109,7 +109,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                       duration: 400,
                       child: CustomTextFormFieldWidget(
                         controller: forgetPasswordCubit.emailController,
-                        hint: 'Rhebhek@gmail.com',
+                        hint: 'name@example.com',
                         withBorders: true,
                         textInputType: TextInputType.emailAddress,
                         validator: (value) => AppValidator.emailValidation(value),

@@ -1,3 +1,4 @@
+import 'package:chat_app/core/app_constants/context_ext.dart';
 import 'package:chat_app/core/utils/font_details.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
@@ -16,7 +17,7 @@ class RememberedPassword extends StatelessWidget {
       children: [
         CustomTextWidget(
           text: "remembered_password".tr(),
-          textStyle: TextStyle(color: ColorsLight.mainTextColor, fontSize: 14.sp),
+          textStyle: TextStyle(color: context.scheme.onSurfaceVariant, fontSize: 14.sp),
         ),
         GestureDetector(
           onTap: () {

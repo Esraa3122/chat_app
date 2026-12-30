@@ -23,7 +23,7 @@ class ProfileData extends StatelessWidget {
           CustomTextWidget(
             text: '$title :',
             textStyle: TextStyle(
-                color: ColorsLight.mainTextColor,
+                color: context.scheme.onSurfaceVariant,
                 fontSize: FontDetails.fontSizeM,
                 fontWeight: FontDetails.regularFontWeight),
           ),

@@ -41,7 +41,7 @@ class ChatInput extends StatelessWidget {
               decoration: InputDecoration(
                   hintText: 'type_a_message'.tr(),
                   hintStyle: TextStyle(
-                      color: color.withValues(alpha: .45), fontSize: 14),
+                      color: context.scheme.onSurfaceVariant, fontSize: 14),
                   fillColor: color.withValues(alpha: .055),
                   filled: open,
                   contentPadding:
@@ -63,7 +63,7 @@ class ChatInput extends StatelessWidget {
                               padding: EdgeInsets.zero,
                               icon: Icon(Icons.camera_alt_rounded,
                                   size: 21,
-                                  color: color.withValues(alpha: .49))),
+                                  color: context.scheme.onSurfaceVariant)),
                           IconButton(
                               tooltip: 'voice_attachments'.tr(),
                               onPressed: onMenu,
@@ -74,7 +74,7 @@ class ChatInput extends StatelessWidget {
                                   angle: .72,
                                   child: Icon(Icons.attach_file_rounded,
                                       size: 22,
-                                      color: color.withValues(alpha: .49)))),
+                                      color: context.scheme.onSurfaceVariant))),
                         ])))),
     ]);
   }

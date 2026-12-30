@@ -1,4 +1,3 @@
-import 'package:chat_app/config/themes/app_theme.dart';
 import 'package:chat_app/core/utils/app_images.dart';
 import 'package:chat_app/features/chats/presentation/manager/create_chats_cubit/create_chats_cubit.dart';
 import 'package:chat_app/features/chats/presentation/screens/widgets/user_result_search_item.dart';
@@ -48,7 +47,7 @@ class SearchContentArea extends StatelessWidget {
         return Center(child: Column(
           children: [
             Lottie.asset('assets/lottie/non data found.json'),
-            CustomTextWidget(text: "no_user_found_with_this_phone".tr(), textStyle: appTheme().textTheme.displayMedium),
+            CustomTextWidget(text: "no_user_found_with_this_phone".tr(), textStyle: Theme.of(context).textTheme.displayMedium),
           ],
         ));
       }

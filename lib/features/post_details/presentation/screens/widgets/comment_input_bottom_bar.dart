@@ -65,7 +65,7 @@ class CommentInputBottomBar extends StatelessWidget {
                               decoration: InputDecoration(
                                   hintText: 'leave_a_comment'.tr(),
                                   hintStyle: TextStyle(
-                                      color: color?.withValues(alpha: .55)),
+                                      color: context.scheme.onSurfaceVariant),
                                   border: OutlineInputBorder(
                                       borderRadius: BorderRadius.circular(14)),
                                   suffixIcon: loaded?.sending == true

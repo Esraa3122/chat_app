@@ -72,7 +72,7 @@ class UserResultSearchItem extends StatelessWidget {
               CustomTextWidget(
                 text: '\u202A(${user.countryCode}) ${user.phone}\u202C',
                 textStyle: TextStyle(
-                    color: ColorsLight.mainTextColor, fontSize: 13.sp),
+                    color: context.scheme.onSurfaceVariant, fontSize: 13.sp),
               ),
             ],
           ),

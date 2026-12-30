@@ -36,7 +36,7 @@ class EditProfileButton extends StatelessWidget {
           fontSize: FontDetails.fontSizeS,
           fontWeight: FontDetails.mediumFontWeight),
       style: ElevatedButton.styleFrom(
-        backgroundColor: ColorsDark.blueLight1,
+        backgroundColor: ColorsDark.bublechat,
         foregroundColor: ColorsDark.white,
         minimumSize: Size(250.w, 45.h),
         shape: RoundedRectangleBorder(

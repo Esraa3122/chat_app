@@ -68,7 +68,7 @@ class OnboardingControls extends StatelessWidget {
                         onPressed: onSkip,
                         text: 'skip'.tr(),
                         textStyle: TextStyle(
-                            color: ColorsDark.blueLight2,
+                            color: context.scheme.primary,
                             fontSize: 14.sp),
                       ),
                       Row(

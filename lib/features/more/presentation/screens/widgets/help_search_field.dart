@@ -29,7 +29,7 @@ class HelpSearchField extends StatelessWidget {
       style: TextStyle(fontSize: FontDetails.fontSizeS, color: textColor),
       decoration: InputDecoration(
         hintText: 'search'.tr(context: context),
-        hintStyle: TextStyle(color: textColor.withValues(alpha: 0.55)),
+        hintStyle: TextStyle(color: context.scheme.onSurfaceVariant),
         prefixIcon: Icon(Icons.search, color: textColor.withValues(alpha: 0.5)),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(8.r),

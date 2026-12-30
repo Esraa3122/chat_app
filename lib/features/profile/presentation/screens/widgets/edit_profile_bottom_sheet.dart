@@ -3,7 +3,6 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:chat_app/core/app_constants/context_ext.dart';
-import 'package:chat_app/core/utils/app_colors.dart';
 import 'package:chat_app/core/utils/font_details.dart';
 import 'package:chat_app/core/validations/app_validation.dart';
 import 'package:chat_app/features/profile/presentation/screens/widgets/action_edit_buttons.dart';
@@ -128,11 +127,11 @@ class _CreateDonorBottomSheetState extends State<CreateBottomSheet> {
                           padding: EdgeInsets.zero,
                           flagWidth: 24.w,
                           textStyle: TextStyle(
-                              color: ColorsLight.mainTextColor,
+                              color: context.scheme.onSurfaceVariant,
                               fontSize: FontDetails.fontSizeS),
                         ),
                         Icon(Icons.keyboard_arrow_down,
-                            size: 20.sp, color: ColorsLight.mainTextColor),
+                            size: 20.sp, color: context.scheme.onSurfaceVariant),
                         SizedBox(width: 4.w),
                         Container(
                           height: 24.h,
@@ -174,8 +173,8 @@ class _CreateDonorBottomSheetState extends State<CreateBottomSheet> {
                     hint: 'DD/MM/YYYY',
                     withBorders: true,
                     readOnly: true,
-                    suffixIcon: const Icon(Icons.calendar_today_outlined,
-                        color: ColorsLight.mainTextColor),
+                    suffixIcon: Icon(Icons.calendar_today_outlined,
+                        color: context.scheme.onSurfaceVariant),
                     validator: (value) {
                       if (value == null || value.isEmpty) {
                         return 'please_select_your_birthday'.tr();

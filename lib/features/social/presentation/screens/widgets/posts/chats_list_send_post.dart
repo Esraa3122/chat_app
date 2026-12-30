@@ -37,7 +37,7 @@ class ChatsListSendPost extends StatelessWidget {
             return Center(
                 child: CustomTextWidget(
                     text: "no_chats_found".tr(),
-                    textStyle: const TextStyle(color: ColorsLight.mainTextColor)));
+                    textStyle: TextStyle(color: context.scheme.onSurfaceVariant)));
           }
 
           return ListView.separated(

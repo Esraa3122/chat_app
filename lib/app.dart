@@ -35,19 +35,13 @@ class MyApp extends StatelessWidget {
           child: BlocBuilder<AppCubit, AppState>(
             builder: (context, state) {
               final cubit = context.read<AppCubit>();
+              final fontFamily = FontFamilyHelper.getLocalizedFontFamily(context);
+              ThemeData localized(ThemeData theme) => theme.copyWith(
+                textTheme: theme.textTheme.apply(fontFamily: fontFamily),
+              );
               return MaterialApp.router(
-                theme: themeLight().copyWith(
-                  textTheme: themeLight().textTheme.apply(
-                        fontFamily:
-                            FontFamilyHelper.getLocalizedFontFamily(context),
-                      ),
-                ),
-                darkTheme: themeDark().copyWith(
-                  textTheme: themeDark().textTheme.apply(
-                        fontFamily:
-                            FontFamilyHelper.getLocalizedFontFamily(context),
-                      ),
-                ),
+                theme: localized(themeLight()),
+                darkTheme: localized(themeDark()),
                 themeMode: cubit.isDark ? ThemeMode.dark : ThemeMode.light,
                 debugShowCheckedModeBanner: false,
                 title: 'Flutter Task',

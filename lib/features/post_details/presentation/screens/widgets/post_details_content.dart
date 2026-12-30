@@ -1,5 +1,4 @@
 import 'package:chat_app/core/app_constants/context_ext.dart';
-import 'package:chat_app/core/utils/app_colors.dart';
 import 'package:chat_app/core/utils/date_helper.dart';
 import 'package:chat_app/core/utils/font_details.dart';
 import 'package:chat_app/features/post_details/presentation/screens/widgets/comments_list.dart';
@@ -36,7 +35,7 @@ class PostDetailsContent extends StatelessWidget {
         CustomTextWidget(
           text: "${'posted'.tr()} ${DateHelper.formatTimeAgo(post.time)}",
           textStyle:
-              TextStyle(fontSize: 12.sp, color: ColorsLight.mainTextColor),
+              TextStyle(fontSize: 12.sp, color: context.scheme.onSurfaceVariant),
         ),
         SizedBox(height: 25.h),
         CommentsList(postId: post.id, embedded: true),

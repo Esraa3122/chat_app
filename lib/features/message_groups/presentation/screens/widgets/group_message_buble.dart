@@ -65,7 +65,7 @@ class GroupMessageBuble extends StatelessWidget {
                   child: CustomTextWidget(
                     text: senderName,
                     textStyle: TextStyle(
-                      color: ColorsLight.mainTextColor,
+                      color: context.scheme.onSurfaceVariant,
                       fontSize: FontDetails.fontSizeXS,
                       fontWeight: FontDetails.mediumFontWeight,
                     ),
@@ -75,7 +75,7 @@ class GroupMessageBuble extends StatelessWidget {
                   padding:
                       EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
                   decoration: BoxDecoration(
-                    color: ColorsDark.white,
+                    color: context.scheme.surfaceContainer,
                     borderRadius: BorderRadiusDirectional.only(
                       topStart: Radius.circular(4.r),
                       topEnd: Radius.circular(16.r),
@@ -92,7 +92,7 @@ class GroupMessageBuble extends StatelessWidget {
                               horizontal: 12.w, vertical: 8.h),
                           margin: EdgeInsets.only(bottom: 8.h),
                           decoration: BoxDecoration(
-                            color: Colors.grey.shade100,
+                            color: context.scheme.surfaceContainerHighest,
                             borderRadius: BorderRadius.circular(8.r),
                             border: Border(
                               left: BorderSide(
@@ -117,7 +117,7 @@ class GroupMessageBuble extends StatelessWidget {
                       CustomTextWidget(
                         text: time,
                         textStyle: TextStyle(
-                            color: Colors.grey.shade400,
+                            color: context.scheme.onSurfaceVariant,
                             fontSize: FontDetails.fontSizeXS),
                       ),
                     ],
@@ -159,7 +159,7 @@ class GroupsMessageBubleForYou extends StatelessWidget {
         margin:
             const EdgeInsetsDirectional.only(end: 16, start: 60, bottom: 12),
         decoration: BoxDecoration(
-          color: const Color(0xFF1565C0),
+          color: ColorsDark.bublechat,
           borderRadius: BorderRadiusDirectional.only(
             topStart: Radius.circular(16.r),
             topEnd: Radius.circular(16.r),
@@ -175,7 +175,7 @@ class GroupsMessageBubleForYou extends StatelessWidget {
                 padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 8.h),
                 margin: EdgeInsets.only(bottom: 8.h),
                 decoration: BoxDecoration(
-                  color: Colors.grey.shade100,
+                  color: context.scheme.surfaceContainerHighest,
                   borderRadius: BorderRadius.circular(8.r),
                   border: Border(
                     left: BorderSide(
@@ -203,7 +203,7 @@ class GroupsMessageBubleForYou extends StatelessWidget {
                 CustomTextWidget(
                   text: time,
                   textStyle: TextStyle(
-                      color: Colors.white70, fontSize: FontDetails.fontSizeXS),
+                      color: Colors.white, fontSize: FontDetails.fontSizeXS),
                 ),
                 SizedBox(width: 4.w),
                 Icon(Icons.done_all,

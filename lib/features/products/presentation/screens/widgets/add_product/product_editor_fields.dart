@@ -90,7 +90,7 @@ class _ProductField extends StatelessWidget {
             TextStyle(color: color, fontSize: 17, fontWeight: FontWeight.w600),
         hintText: price ? hint : hint.tr(),
         hintMaxLines: multiline ? 3 : 1,
-        hintStyle: TextStyle(color: color.withValues(alpha: .53), fontSize: 14),
+        hintStyle: TextStyle(color: context.scheme.onSurfaceVariant, fontSize: 14),
         errorMaxLines: 3,
         filled: true,
         fillColor: context.color.mainColor,

@@ -3,7 +3,6 @@ import 'package:chat_app/core/utils/font_details.dart';
 import 'package:country_code_picker/country_code_picker.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
-import 'package:chat_app/core/utils/app_colors.dart';
 import 'package:chat_app/core/validations/app_validation.dart';
 import 'package:chat_app/shared_widgets/custom_text.dart';
 import 'package:chat_app/shared_widgets/custom_text_form_field.dart';
@@ -41,11 +40,11 @@ class FormSignUp extends StatelessWidget {
         CustomTextWidget(
             textAlign: TextAlign.start,
             text: 'full_name'.tr(),
-            textStyle: TextStyle(fontSize: FontDetails.fontSizeS, color: ColorsLight.mainTextColor)),
+            textStyle: TextStyle(fontSize: FontDetails.fontSizeS, color: context.scheme.onSurfaceVariant)),
         SizedBox(height: 8.h),
         CustomTextFormFieldWidget(
           controller: nameController,
-          hint: 'Rhebhek',
+          hint: 'Salma Adel',
           withBorders: true,
           textInputType: TextInputType.name,
           validator:(name) => AppValidator.nameValidation(name),
@@ -55,7 +54,7 @@ class FormSignUp extends StatelessWidget {
         CustomTextWidget(
             textAlign: TextAlign.start,
             text: 'phone_number'.tr(),
-            textStyle: TextStyle(fontSize: FontDetails.fontSizeS, color: ColorsLight.mainTextColor)),
+            textStyle: TextStyle(fontSize: FontDetails.fontSizeS, color: context.scheme.onSurfaceVariant)),
         SizedBox(height: 8.h),
         CustomTextFormFieldWidget(
           controller: phoneController,
@@ -72,18 +71,18 @@ class FormSignUp extends StatelessWidget {
                   // backgroundColor: context.color.mainColor!.withOpacity(0.5),
                   dialogBackgroundColor: context.color.navBarbg,
                   dialogTextStyle: TextStyle(color: context.color.textColor),
-                  barrierColor: ColorsLight.mainTextColor,
+                  barrierColor: Colors.black54,
                   headerTextStyle: TextStyle(color: context.color.textColor, fontWeight: FontDetails.boldFontWeight, fontSize: FontDetails.fontSizeM),
-                  searchDecoration: const InputDecoration(
-                    prefixIconColor: Color.fromARGB(149, 0, 0, 0),
+                  searchDecoration: InputDecoration(
+                    prefixIconColor: context.scheme.onSurfaceVariant,
                     focusedBorder: OutlineInputBorder(
-                      borderSide: BorderSide(color: ColorsLight.mainColor)
+                      borderSide: BorderSide(color: context.scheme.primary)
                     ),
                     enabledBorder: OutlineInputBorder(
-                      borderSide: BorderSide(color: ColorsLight.mainTextColor)
+                      borderSide: BorderSide(color: context.scheme.outline)
                     ),
                     border: OutlineInputBorder(
-                      borderSide: BorderSide(color: ColorsLight.mainTextColor),
+                      borderSide: BorderSide(color: context.scheme.outline),
                     ),
                   ),
                   onChanged: (CountryCode countryCode) {
@@ -96,14 +95,14 @@ class FormSignUp extends StatelessWidget {
                   alignLeft: false,
                   padding: EdgeInsets.zero,
                   flagWidth: 24.w,
-                  textStyle: TextStyle(color: ColorsLight.mainTextColor, fontSize: 14.sp),
+                  textStyle: TextStyle(color: context.scheme.onSurfaceVariant, fontSize: 14.sp),
                 ),
-                Icon(Icons.keyboard_arrow_down, size: 20.sp, color: ColorsLight.mainTextColor),
+                Icon(Icons.keyboard_arrow_down, size: 20.sp, color: context.scheme.onSurfaceVariant),
                 SizedBox(width: 4.w),
                 Container(
                   height: 24.h,
                   width: 1.w,
-                  color: ColorsLight.mainTextColor.withOpacity(0.5),
+                  color: context.scheme.onSurfaceVariant.withOpacity(0.5),
                 ),
                 SizedBox(width: 8.w),
               ],
@@ -115,11 +114,11 @@ class FormSignUp extends StatelessWidget {
         CustomTextWidget(
             textAlign: TextAlign.start,
             text: 'email_address'.tr(),
-            textStyle: TextStyle(fontSize: FontDetails.fontSizeS, color: ColorsLight.mainTextColor)),
+            textStyle: TextStyle(fontSize: FontDetails.fontSizeS, color: context.scheme.onSurfaceVariant)),
         SizedBox(height: 8.h),
         CustomTextFormFieldWidget(
           controller: emailController,
-          hint: 'Rhebhek@gmail.com',
+          hint: 'name@example.com',
           withBorders: true,
           textInputType: TextInputType.emailAddress,
           validator: (value) => AppValidator.emailValidation(value),
@@ -129,7 +128,7 @@ class FormSignUp extends StatelessWidget {
         CustomTextWidget(
             text: 'password'.tr(),
             textAlign: TextAlign.start,
-            textStyle: TextStyle(fontSize: FontDetails.fontSizeS, color: ColorsLight.mainTextColor)),
+            textStyle: TextStyle(fontSize: FontDetails.fontSizeS, color: context.scheme.onSurfaceVariant)),
         SizedBox(height: 8.h),
         CustomTextFormFieldWidget(
           controller: passwordController,
@@ -139,7 +138,7 @@ class FormSignUp extends StatelessWidget {
           suffixIcon: IconButton(
             icon: Icon(
               isPasswordVisible ? Icons.visibility_outlined : Icons.visibility_off_outlined,
-              color: ColorsLight.hintColor,
+              color: context.scheme.onSurfaceVariant,
             ),
             onPressed: togglePasswordVisibility,
           ),
@@ -150,7 +149,7 @@ class FormSignUp extends StatelessWidget {
         CustomTextWidget(
             text: 'confirm_password'.tr(),
             textAlign: TextAlign.start,
-            textStyle: TextStyle(fontSize: FontDetails.fontSizeS, color: ColorsLight.mainTextColor)),
+            textStyle: TextStyle(fontSize: FontDetails.fontSizeS, color: context.scheme.onSurfaceVariant)),
         SizedBox(height: 8.h),
         CustomTextFormFieldWidget(
           controller: confirmPasswordController,
@@ -160,7 +159,7 @@ class FormSignUp extends StatelessWidget {
           suffixIcon: IconButton(
             icon: Icon(
               isPasswordVisible ? Icons.visibility_outlined : Icons.visibility_off_outlined,
-              color: ColorsLight.hintColor,
+              color: context.scheme.onSurfaceVariant,
             ),
             onPressed: togglePasswordVisibility,
           ),

@@ -1,5 +1,4 @@
 import 'package:chat_app/config/routes/app_routes.dart';
-import 'package:chat_app/config/themes/app_theme.dart';
 import 'package:chat_app/core/app_constants/context_ext.dart';
 import 'package:chat_app/core/utils/app_colors.dart';
 import 'package:chat_app/core/utils/app_images.dart';
@@ -37,7 +36,7 @@ class GroupsScreen extends StatelessWidget {
                 Lottie.asset(AppImages.share),
                 CustomTextWidget(
                     text: "there_are_no_groups_now".tr(),
-                    textStyle: appTheme().textTheme.displayMedium),
+                    textStyle: Theme.of(context).textTheme.displayMedium),
               ],
             ));
           }

@@ -1,4 +1,4 @@
-import 'package:chat_app/core/utils/app_colors.dart';
+import 'package:chat_app/core/app_constants/context_ext.dart';
 import 'package:chat_app/core/utils/font_details.dart';
 import 'package:chat_app/features/message/domain/entities/message_entity.dart';
 import 'package:chat_app/shared_widgets/custom_text.dart';
@@ -39,7 +39,7 @@ class ReplyMessageWidget extends StatelessWidget {
                           text: "${"replying_to".tr()} ${message.fromId == FirebaseAuth.instance.currentUser!.uid ? "you".tr() : friendName}",
                           maxLines: 1,
                           textStyle: TextStyle(
-                            color: ColorsDark.blueDark,
+                            color: context.scheme.primary,
                             fontSize: FontDetails.fontSizeXS,
                             fontWeight: FontWeight.w500,
                             overflow: TextOverflow.ellipsis,
@@ -52,7 +52,7 @@ class ReplyMessageWidget extends StatelessWidget {
                           child: Icon(
                             Icons.close,
                             size: FontDetails.fontSizeS,
-                            color: ColorsDark.blueDark,
+                            color: context.scheme.primary,
                           ),
                         ),
                       ]
@@ -65,7 +65,7 @@ class ReplyMessageWidget extends StatelessWidget {
                       CustomTextWidget(
                         text: message.message ?? "",
                         textStyle: TextStyle(
-                          color: ColorsLight.mainTextColor,
+                          color: context.scheme.onSurfaceVariant,
                           fontSize: FontDetails.fontSizeS,
                         ),
                         maxLines: 1,

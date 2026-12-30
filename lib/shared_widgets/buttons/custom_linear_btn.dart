@@ -28,8 +28,8 @@ class CustomLinearButton extends StatelessWidget {
         decoration: BoxDecoration(
          gradient: const LinearGradient(
           colors: [
-            ColorsDark.blueLight1,
-            ColorsDark.blueLight2,
+            ColorsDark.bublechat,
+            ColorsDark.blueDark,
           ],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,

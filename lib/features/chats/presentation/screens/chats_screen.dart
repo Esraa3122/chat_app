@@ -1,5 +1,4 @@
 import 'package:chat_app/config/routes/app_routes.dart';
-import 'package:chat_app/config/themes/app_theme.dart';
 import 'package:chat_app/core/app_constants/context_ext.dart';
 import 'package:chat_app/core/utils/app_colors.dart';
 import 'package:chat_app/core/utils/app_images.dart';
@@ -37,7 +36,7 @@ class ChatsScreen extends StatelessWidget {
                 Lottie.asset(AppImages.addFrind),
                 CustomTextWidget(
                     text: "no_chats_yet_Add_a_friend".tr(),
-                    textStyle: appTheme().textTheme.displayMedium),
+                    textStyle: Theme.of(context).textTheme.displayMedium),
               ],
             ));
           }

@@ -1,3 +1,4 @@
+import 'package:chat_app/core/app_constants/context_ext.dart';
 import 'package:chat_app/core/utils/app_colors.dart';
 import 'package:chat_app/core/utils/font_details.dart';
 import 'package:chat_app/shared_widgets/buttons/elevated_btn_widget.dart';
@@ -22,7 +23,7 @@ class CustomDialog {
       barrierDismissible: false,
       context: context,
       builder: (context) => AlertDialog(
-        backgroundColor: ColorsLight.mainTextColor,
+        backgroundColor: context.scheme.surfaceContainer,
         title: Padding(
           padding: EdgeInsets.only(
             top: 30.h,
@@ -34,7 +35,7 @@ class CustomDialog {
               textStyle: TextStyle(
                 fontWeight: FontDetails.mediumFontWeight,
                 fontSize: 18.sp,
-                color: ColorsLight.black,
+                color: context.scheme.onSurface,
               ),
               softWrap: true,
               textAlign: TextAlign.center,
@@ -44,7 +45,7 @@ class CustomDialog {
         actions: [
           CustomElevatedButtonWidget(
             style: ElevatedButton.styleFrom(
-              backgroundColor: ColorsLight.red, 
+              backgroundColor: ColorsLight.red,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(10),
               ),
@@ -61,7 +62,7 @@ class CustomDialog {
               GoRouter.of(context).pop(context);
             },
             style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.black, 
+              backgroundColor: ColorsDark.bublechat,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(10),
               ),

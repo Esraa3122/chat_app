@@ -29,7 +29,7 @@ class HelpCategories extends StatelessWidget {
             child: ChoiceChip(
               selected: selected,
               onSelected: (_) => onSelected(category),
-              selectedColor: ColorsDark.blueLight2,
+              selectedColor: ColorsDark.bublechat,
               labelPadding: EdgeInsets.symmetric(horizontal: 4.w),
               backgroundColor: Color.alphaBlend(
                   context.color.textColor!.withValues(alpha: 0.07),

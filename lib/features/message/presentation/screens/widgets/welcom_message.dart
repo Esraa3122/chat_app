@@ -1,4 +1,3 @@
-import 'package:chat_app/config/themes/app_theme.dart';
 import 'package:chat_app/core/app_constants/context_ext.dart';
 import 'package:chat_app/core/utils/app_colors.dart';
 import 'package:chat_app/core/utils/font_details.dart';
@@ -53,7 +52,7 @@ class WelcomeMessage extends StatelessWidget {
                 SizedBox(height: 10.h),
                 CustomTextWidget(text:
                   "${"say_hello_to".tr()} ${userModel.name}",
-                  textStyle: appTheme().textTheme.displayMedium,
+                  textStyle: Theme.of(context).textTheme.displayMedium,
                 ),
               ],
             ),

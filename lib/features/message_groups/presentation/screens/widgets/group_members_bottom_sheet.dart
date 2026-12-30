@@ -98,7 +98,7 @@ class GroupMembersBottomSheet extends StatelessWidget {
                       child: CustomTextWidget(
                         text: 'admin'.tr(),
                         textStyle: TextStyle(
-                          color: ColorsDark.blueLight1,
+                          color: context.scheme.primary,
                           fontSize: FontDetails.fontSizeXS,
                           fontWeight: FontDetails.semiBoldFontWeight,
                         ),
@@ -107,7 +107,7 @@ class GroupMembersBottomSheet extends StatelessWidget {
                   : CustomTextWidget(
                       text: 'member'.tr(),
                       textStyle: TextStyle(
-                        color: ColorsLight.mainTextColor,
+                        color: context.scheme.onSurfaceVariant,
                         fontSize: FontDetails.fontSizeXS,
                         fontWeight: FontDetails.regularFontWeight,
                       ),

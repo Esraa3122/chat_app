@@ -1,3 +1,4 @@
+import 'package:chat_app/core/app_constants/context_ext.dart';
 import 'package:chat_app/config/themes/message_entity_extension.dart';
 import 'package:chat_app/core/utils/app_colors.dart';
 import 'package:chat_app/core/utils/font_details.dart';
@@ -34,7 +35,7 @@ class MessageBuble extends StatelessWidget {
         margin: const EdgeInsetsDirectional.only(
             start: 16, end: 60, bottom: 12),
         decoration: BoxDecoration(
-          color: ColorsDark.white,
+          color: context.scheme.surfaceContainer,
           borderRadius: BorderRadiusDirectional.only(
             topStart: Radius.circular(16.r),
             topEnd: Radius.circular(16.r),
@@ -50,7 +51,7 @@ class MessageBuble extends StatelessWidget {
                 padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 8.h),
                 margin: EdgeInsets.only(bottom: 8.h),
                 decoration: BoxDecoration(
-                  color: Colors.grey.shade100,
+                  color: context.scheme.surfaceContainerHighest,
                   borderRadius: BorderRadius.circular(8.r),
                   border: Border(
                     left: BorderSide(
@@ -78,7 +79,7 @@ class MessageBuble extends StatelessWidget {
             CustomTextWidget(
               text: time,
               textStyle: TextStyle(
-                  color: Colors.grey.shade400,
+                  color: context.scheme.onSurfaceVariant,
                   fontSize: FontDetails.fontSizeXS),
             ),
           ],
@@ -130,7 +131,7 @@ class MessageBubleForMe extends StatelessWidget {
                 padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 8.h),
                 margin: EdgeInsets.only(bottom: 8.h),
                 decoration: BoxDecoration(
-                  color: Colors.grey.shade100,
+                  color: context.scheme.surfaceContainerHighest,
                   borderRadius: BorderRadius.circular(8.r),
                   border: Border(
                     left: BorderSide(
@@ -161,7 +162,7 @@ class MessageBubleForMe extends StatelessWidget {
                 CustomTextWidget(
                   text: time,
                   textStyle: TextStyle(
-                      color: Colors.white70,
+                      color: Colors.white,
                       fontSize: FontDetails.fontSizeXS),
                 ),
                 SizedBox(width: 4.w),

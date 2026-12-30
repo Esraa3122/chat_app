@@ -1,5 +1,4 @@
 import 'package:chat_app/core/app_constants/context_ext.dart';
-import 'package:chat_app/core/utils/app_colors.dart';
 import 'package:chat_app/shared_widgets/custom_text.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
@@ -23,19 +22,19 @@ class CustomDropDownButtonFormField extends StatelessWidget {
     }
 
     return DropdownButtonFormField<String>(
-      value: initialValue, 
+      value: initialValue,
       dropdownColor: context.color.navBarbg,
-      icon: const Icon(Icons.keyboard_arrow_down, color: ColorsLight.mainTextColor), 
+      icon: Icon(Icons.keyboard_arrow_down, color: context.scheme.onSurfaceVariant),
       decoration: InputDecoration(
         hintText: 'Select Gender',
-        hintStyle: TextStyle(color: context.color.textColor), 
+        hintStyle: TextStyle(color: context.color.textColor),
         contentPadding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 14.h),
         border: OutlineInputBorder(
-          borderSide: BorderSide(color: ColorsDark.blueDark, width: 0.5.w),
+          borderSide: BorderSide(color: context.scheme.outline, width: 0.5.w),
           borderRadius: BorderRadius.circular(8.r),
         ),
         focusedBorder: OutlineInputBorder(
-          borderSide: BorderSide(color: ColorsDark.blueDark, width: 0.5.w),
+          borderSide: BorderSide(color: context.scheme.outline, width: 0.5.w),
           borderRadius: BorderRadius.circular(8.r),
         ),
       ),
