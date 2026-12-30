@@ -4,6 +4,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 
 abstract class StoryRemoteDataSource {
   Future<void> uploadStory(StoryModel story);
+  Future<void> editStory(StoryModel story);
   Future<void> deleteStory(String storyId);
   Future<List<StoryModel>> fetchStories();
 }
@@ -19,6 +20,19 @@ class StoryRemoteDataSourceImpl implements StoryRemoteDataSource {
       printFirebaseError(e, stackTrace);
       rethrow;
     }
+  }
+
+  @override
+  Future<void> editStory(StoryModel story) async {
+    final fields = story.toJson()
+      ..removeWhere((key, _) => !const {
+            'type',
+            'text',
+            'imageUrl',
+            'backgroundColor',
+            'gradientColors'
+          }.contains(key));
+    await firestore.collection('stories').doc(story.id).update(fields);
   }
 
   @override

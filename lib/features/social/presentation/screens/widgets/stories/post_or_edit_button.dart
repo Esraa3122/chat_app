@@ -55,7 +55,7 @@ class PostOrEditButton extends StatelessWidget {
                 fontWeight: FontWeight.bold,
               ),
               onPressed: () {
-                if (textController.text.isEmpty && !hasAnyImage) return;
+                if (textController.text.trim().isEmpty && !hasAnyImage) return;
 
                 FocusScope.of(context).unfocus();
 
@@ -64,7 +64,7 @@ class PostOrEditButton extends StatelessWidget {
                   storyIdToUpdate: storyToEdit?.id,
                   selectedImage: selectedImg,
                   existingImageUrl:
-                      hasNetworkImage ? storyToEdit!.imageUrl : null,
+                      hasNetworkImage ? storyToEdit?.imageUrl : null,
                   selectedColor: selectedClr,
                 );
               },

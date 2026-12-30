@@ -9,7 +9,6 @@ import 'package:chat_app/features/social/presentation/screens/widgets/stories/im
 import 'package:chat_app/features/social/presentation/screens/widgets/stories/list_of_color_story.dart';
 import 'package:chat_app/features/social/presentation/screens/widgets/stories/post_or_edit_button.dart';
 import 'package:chat_app/features/social/presentation/screens/widgets/stories/upload_image_icons_story.dart';
-import 'package:chat_app/shared_widgets/custom_text_form_field.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -37,7 +36,7 @@ class CreateOrEditStoryScreen extends StatelessWidget {
           if (GoRouter.of(context).canPop()) GoRouter.of(context).pop();
           AlertService().showAlert(
               context: context,
-              subtitle: "the_story_was_added_successfully".tr(),
+              subtitle: state.message,
               status: AlertStatus.success);
         }
       },
@@ -50,6 +49,9 @@ class CreateOrEditStoryScreen extends StatelessWidget {
         final hasNetworkImage = draftImageUrl != null && !hasLocalImage;
         final hasAnyImage = hasLocalImage || hasNetworkImage;
 
+        final ink = hasAnyImage
+            ? Colors.white
+            : StoryConstants.ink(selectedClr, cubit.draftGradient);
         return Scaffold(
           backgroundColor: hasAnyImage ? ColorsLight.black : Color(selectedClr),
           appBar: AppBar(
@@ -73,6 +75,16 @@ class CreateOrEditStoryScreen extends StatelessWidget {
           body: Stack(
             alignment: Alignment.center,
             children: [
+              if (!hasAnyImage) ...[
+                Positioned.fill(
+                    child: AnimatedContainer(
+                        duration: const Duration(milliseconds: 240),
+                        decoration: BoxDecoration(
+                            gradient:
+                                StoryConstants.gradient(cubit.draftGradient)))),
+                const Positioned.fill(
+                    child: DecoratedBox(decoration: StoryConstants.shade)),
+              ],
               if (hasLocalImage)
                 Positioned.fill(
                     child:
@@ -83,33 +95,42 @@ class CreateOrEditStoryScreen extends StatelessWidget {
                 ),
               if (hasAnyImage)
                 Positioned.fill(
-                    child: Container(color: Colors.black.withOpacity(0.4))),
-              Center(
-                child: CustomTextFormFieldWidget(
-                  controller: cubit.storyTextController,
-                  hint: "write_a_story".tr(),
-                  textAlign: TextAlign.center,
-                  withBorders: false,
-                  fillColor: Colors.transparent,
-                  textColor: Colors.white,
-                  hintColor: Colors.white70,
-                  fontSize: 28,
-                  fontWeight: FontWeight.bold,
-                  validator: (value) => null,
-                  textInputType: TextInputType.multiline,
-                ),
-              ),
+                    child:
+                        Container(color: Colors.black.withValues(alpha: 0.4))),
+              Positioned.fill(
+                  child: SafeArea(
+                      child: Padding(
+                          padding: EdgeInsets.fromLTRB(
+                              18, 8, 18, hasAnyImage ? 72 : 135),
+                          child: Center(
+                              child: TextField(
+                                  controller: cubit.storyTextController,
+                                  maxLines: null,
+                                  textAlign: TextAlign.center,
+                                  cursorColor: ink,
+                                  style: TextStyle(
+                                      color: ink,
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 28,
+                                      height: 1.3),
+                                  decoration: InputDecoration(
+                                      hintText: 'write_a_story'.tr(),
+                                      hintStyle: TextStyle(
+                                          color: ink.withValues(alpha: .78)),
+                                      filled: false,
+                                      border: InputBorder.none,
+                                      enabledBorder: InputBorder.none,
+                                      focusedBorder: InputBorder.none)))))),
               if (!hasAnyImage)
                 Positioned(
-                  top: 100,
-                  right: 10,
-                  child: ListOfColorStory(
-                      backgroundColors: StoryConstants.backgroundColors,
-                      cubit: cubit,
-                      selectedClr: selectedClr),
-                ),
+                    bottom: 82 + MediaQuery.paddingOf(context).bottom,
+                    left: 16,
+                    right: 16,
+                    child: ListOfColorStory(
+                        onSelected: cubit.updateStoryColor,
+                        selectedClr: selectedClr)),
               Positioned(
-                bottom: 30,
+                bottom: 18 + MediaQuery.paddingOf(context).bottom,
                 child: UploadImageIconsStory(
                     cubit: cubit, hasAnyImage: hasAnyImage),
               ),
@@ -120,4 +141,3 @@ class CreateOrEditStoryScreen extends StatelessWidget {
     );
   }
 }
-

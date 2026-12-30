@@ -10,22 +10,30 @@ class StoryModel extends StoryEntity {
     super.text,
     super.imageUrl,
     required super.backgroundColor,
+    super.gradientColors,
     required super.createdAt,
-    required super.viewers, 
+    required super.viewers,
     required super.likes,
   });
 
-
   factory StoryModel.fromJson(Map<String, dynamic> json) {
+    final colors = json['gradientColors'];
     return StoryModel(
+      gradientColors: colors is List &&
+              colors.length == 3 &&
+              colors
+                  .every((c) => c is int && c >= 0xff000000 && c <= 0xffffffff)
+          ? List<int>.from(colors)
+          : const [],
       id: json['id'],
       userId: json['userId'],
       type: StoryType.values.byName(json['type']),
       text: json['text'],
       imageUrl: json['imageUrl'],
       backgroundColor: json['backgroundColor'] ?? 0xFF000000,
-      createdAt: (json['createdAt'] as Timestamp).toDate(), 
-      viewers: json['viewers'] != null ? List<String>.from(json['viewers']) : [], 
+      createdAt: (json['createdAt'] as Timestamp).toDate(),
+      viewers:
+          json['viewers'] != null ? List<String>.from(json['viewers']) : [],
       likes: json['likes'] != null ? List<String>.from(json['likes']) : [],
     );
   }
@@ -38,6 +46,7 @@ class StoryModel extends StoryEntity {
       'text': text,
       'imageUrl': imageUrl,
       'backgroundColor': backgroundColor,
+      'gradientColors': gradientColors,
       'createdAt': FieldValue.serverTimestamp(),
       'viewers': viewers,
       'likes': likes,

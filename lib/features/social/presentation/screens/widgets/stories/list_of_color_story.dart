@@ -1,42 +1,59 @@
-import 'package:chat_app/core/utils/app_colors.dart';
-import 'package:chat_app/features/social/presentation/manager/story_cubit/story_cubit.dart';
+import 'package:chat_app/core/app_constants/story_constants.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class ListOfColorStory extends StatelessWidget {
-  const ListOfColorStory({
-    super.key,
-    required List<int> backgroundColors,
-    required this.cubit,
-    required this.selectedClr,
-  }) : _backgroundColors = backgroundColors;
-
-  final List<int> _backgroundColors;
-  final StoryCubit cubit;
+  const ListOfColorStory(
+      {super.key, required this.onSelected, required this.selectedClr});
+  final ValueChanged<int> onSelected;
   final int selectedClr;
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      children: _backgroundColors.map((colorValue) {
-        return GestureDetector(
-          onTap: () => cubit.updateStoryColor(colorValue),
-          child: Container(
-            margin: EdgeInsets.symmetric(vertical: 5.h),
-            width: 30.w,
-            height: 30.h,
-            decoration: BoxDecoration(
-              color: Color(colorValue),
-              shape: BoxShape.circle,
-              border: Border.all(
-                  color: selectedClr == colorValue
-                      ? ColorsDark.white
-                      : Colors.transparent,
-                  width: 2.w),
-            ),
-          ),
-        );
-      }).toList(),
-    );
+    final palette = StoryConstants.gradients.entries.toList();
+    return Container(
+        height: 58,
+        decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(32),
+            color: const Color(0x55091021),
+            border: Border.all(color: Colors.white24)),
+        clipBehavior: Clip.antiAlias,
+        child: ListView.builder(
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.symmetric(horizontal: 6),
+            itemCount: palette.length,
+            itemBuilder: (context, i) {
+              final choice = palette[i];
+              final selected = selectedClr == choice.key;
+              return Semantics(
+                  button: true,
+                  selected: selected,
+                  label: "${'story_gradient'.tr()} ${i + 1}",
+                  child: GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTap: () => onSelected(choice.key),
+                      child: SizedBox(
+                          width: 48,
+                          child: Center(
+                              child: AnimatedContainer(
+                                  duration: const Duration(milliseconds: 180),
+                                  width: selected ? 42 : 34,
+                                  height: selected ? 42 : 34,
+                                  decoration: BoxDecoration(
+                                      shape: BoxShape.circle,
+                                      gradient:
+                                          StoryConstants.gradient(choice.value),
+                                      border: Border.all(
+                                          color: selected
+                                              ? Colors.white
+                                              : Colors.white38,
+                                          width: selected ? 2.5 : 1)),
+                                  child: selected
+                                      ? Icon(Icons.check_rounded,
+                                          size: 21,
+                                          color: StoryConstants.ink(
+                                              choice.key, choice.value))
+                                      : null)))));
+            }));
   }
 }

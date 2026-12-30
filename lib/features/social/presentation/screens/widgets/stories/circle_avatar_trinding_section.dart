@@ -1,3 +1,4 @@
+import 'package:chat_app/core/app_constants/story_constants.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:chat_app/config/routes/app_routes.dart';
 import 'package:chat_app/core/utils/app_colors.dart';
@@ -58,6 +59,7 @@ class CircleAvatarTrendingGroup extends StatelessWidget {
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   color: Color(lastStory.backgroundColor),
+                  gradient: StoryConstants.gradient(lastStory.gradientColors),
                 ),
                 clipBehavior: Clip.antiAlias,
                 child: lastStory.imageUrl != null
@@ -82,7 +84,9 @@ class CircleAvatarTrendingGroup extends StatelessWidget {
                                 maxLines: 1,
                                 textStyle: TextStyle(
                                   fontSize: 10.sp,
-                                  color: ColorsDark.white,
+                                  color: StoryConstants.ink(
+                                      lastStory.backgroundColor,
+                                      lastStory.gradientColors),
                                   overflow: TextOverflow.ellipsis,
                                 ),
                               ),

@@ -7,6 +7,7 @@ class StoryEntity {
   final String? text;
   final String? imageUrl;
   final int backgroundColor;
+  final List<int> gradientColors;
   final DateTime createdAt;
   final List<String> viewers;
   final List<String> likes;
@@ -17,12 +18,13 @@ class StoryEntity {
     required this.type,
     this.text,
     this.imageUrl,
+    this.gradientColors = const [],
     this.backgroundColor = 0xFF000000,
     required this.createdAt,
-    this.viewers = const [], 
+    this.viewers = const [],
     this.likes = const [],
   });
-  
+
   StoryEntity copyWith({
     String? id,
     String? userId,
@@ -30,6 +32,7 @@ class StoryEntity {
     String? text,
     String? imageUrl,
     int? backgroundColor,
+    List<int>? gradientColors,
     DateTime? createdAt,
     List<String>? viewers,
     List<String>? likes,
@@ -40,6 +43,7 @@ class StoryEntity {
       type: type ?? this.type,
       text: text ?? this.text,
       imageUrl: imageUrl ?? this.imageUrl,
+      gradientColors: gradientColors ?? this.gradientColors,
       backgroundColor: backgroundColor ?? this.backgroundColor,
       createdAt: createdAt ?? this.createdAt,
       viewers: viewers ?? this.viewers,

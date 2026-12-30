@@ -1,3 +1,4 @@
+import 'package:chat_app/core/app_constants/story_constants.dart';
 import 'package:bloc/bloc.dart';
 import 'package:chat_app/config/app/upload_image/domain/use_cases/upload_image_use_case.dart';
 import 'package:chat_app/core/enum/story_type_enum.dart';
@@ -37,7 +38,8 @@ class StoryCubit extends Cubit<StoryState> {
 
   XFile? currentDraftImage;
   String? currentDraftImageUrl;
-  int currentDraftColor = 0xFF000000;
+  int currentDraftColor = StoryConstants.gradients.keys.first;
+  List<int> draftGradient=StoryConstants.gradients.values.first;
   final TextEditingController storyTextController = TextEditingController();
   PageController? pageController;
   AnimationController? animController;
@@ -46,6 +48,7 @@ class StoryCubit extends Cubit<StoryState> {
 
   void updateStoryColor(int color) {
     currentDraftColor = color;
+    draftGradient=StoryConstants.gradients[color]??const [];
     emit(StoryDraftUpdated(
         selectedImage: currentDraftImage, selectedColor: currentDraftColor));
   }
@@ -66,7 +69,8 @@ class StoryCubit extends Cubit<StoryState> {
   void clearImageOrColorStory() {
     currentDraftImage = null;
     currentDraftImageUrl = null;
-    currentDraftColor = 0xFF000000;
+    currentDraftColor = StoryConstants.gradients.keys.first;
+    draftGradient=StoryConstants.gradients.values.first;
   }
 
   void updateStoryIndex(int groupIndex, int storyIndex) {
@@ -82,6 +86,7 @@ class StoryCubit extends Cubit<StoryState> {
     storyTextController.text = storyToEdit?.text ?? '';
     if (storyToEdit != null) {
       currentDraftColor = storyToEdit.backgroundColor;
+      draftGradient=storyToEdit.gradientColors;
       currentDraftImage = null;
       currentDraftImageUrl = storyToEdit.imageUrl;
       emit(StoryDraftUpdated(
@@ -311,6 +316,7 @@ class StoryCubit extends Cubit<StoryState> {
       text: hasText ? text : null,
       imageUrl: finalImageUrl,
       backgroundColor: selectedColor,
+      gradientColors:hasImage?const []:draftGradient,
       createdAt: DateTime.now(),
       viewers: const [],
       likes: const [],

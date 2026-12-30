@@ -26,8 +26,9 @@ class StoryRepositoryImpl implements StoryRepository {
           text: story.text,
           imageUrl: story.imageUrl,
           createdAt: story.createdAt,
-          backgroundColor: story.backgroundColor, 
-          viewers: story.viewers, 
+          backgroundColor: story.backgroundColor,
+          gradientColors: story.gradientColors,
+          viewers: story.viewers,
           likes: story.likes,
         );
         await remoteDataSource.uploadStory(model);
@@ -36,8 +37,7 @@ class StoryRepositoryImpl implements StoryRepository {
         return Left(ServerFailure(error.toString()));
       }
     } else {
-      return Left(
-          CacheFailure("no_internet_connection")); 
+      return Left(CacheFailure("no_internet_connection"));
     }
   }
 
@@ -60,7 +60,7 @@ class StoryRepositoryImpl implements StoryRepository {
     if (await networkInfo.isConnected) {
       try {
         final stories = await remoteDataSource.fetchStories();
-        return Right(stories); 
+        return Right(stories);
       } catch (error) {
         return Left(ServerFailure(error.toString()));
       }
@@ -79,12 +79,13 @@ class StoryRepositoryImpl implements StoryRepository {
           type: story.type,
           text: story.text,
           imageUrl: story.imageUrl,
-          createdAt: story.createdAt, 
+          createdAt: story.createdAt,
           backgroundColor: story.backgroundColor,
-          viewers: story.viewers, 
+          gradientColors: story.gradientColors,
+          viewers: story.viewers,
           likes: story.likes,
         );
-        await remoteDataSource.uploadStory(model);
+        await remoteDataSource.editStory(model);
         return const Right(unit);
       } catch (error) {
         return Left(ServerFailure(error.toString()));
