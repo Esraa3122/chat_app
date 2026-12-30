@@ -1,3 +1,4 @@
+import 'package:chat_app/core/services/cloudinary_service.dart';
 import 'package:chat_app/config/app/app_cubit/app_cubit.dart';
 import 'package:chat_app/config/app/connectivity_cubit/connectivity_cubit.dart';
 import 'package:chat_app/config/app/upload_image/data/data_source/upload_image_remote_data_source.dart';
@@ -326,8 +327,9 @@ Future<void> getItInit() async {
       () => GroupsRemoteDataSourceImpl());
   getIt.registerLazySingleton<MessageGroupsRemoteDataSource>(
       () => MessageGroupsRemoteDataSourceImpl());
+  getIt.registerLazySingleton<CloudinaryService>(() => CloudinaryService());
   getIt.registerLazySingleton<UploadImageRemoteDataSource>(
-      () => UploadImageRemoteDataSourceImpl());
+      () => UploadImageRemoteDataSourceImpl(getIt()));
   getIt.registerLazySingleton<SocialRemoteDataSource>(
       () => SocialRemoteDataSourceImpl(locationService: getIt()));
   getIt.registerLazySingleton<CommentsRemoteDataSource>(
