@@ -42,13 +42,14 @@ These screenshots show Flutter widgets rendered with sample data. No real conver
 ## What you can do
 
 - **Chat** with a friend or a group, reply to messages and share media, contacts or locations.
+- **Send voice notes** in direct and group chats. Tap the mic to start and tap stop, or hold and release. Slide toward the text field to cancel a hold. Listen before sending or discard the draft. Tap the waveform to seek and the speed button to cycle through 1×, 1.5× and 2×.
 - **Stay in touch** through stories, posts, comments and likes. The plus button in the feed opens the composer.
 - **Manage listings** with a cover photo, a gallery, a price and availability. Search by product name or type and keep favorites in one place. Buyers contact the seller directly.
 - **Switch languages and themes** or open **More → Help Center** to search questions by topic.
 
 ## This fork
 
-E-Chat began as a team project during my Flutter internship at iGenTech. This fork documents my follow-up work on the animated introduction, Help Center, group navigation, marketplace, post editor and stream lifecycle tests. The original team history is preserved in the [commit log](https://github.com/Esraa3122/chat_app/commits/master/).
+E-Chat began as a team project during my Flutter internship at iGenTech. This fork documents my follow-up work on the animated introduction, Help Center, group navigation, marketplace, post editor voice messages, Cloudinary uploads and stream lifecycle tests. The original team history is preserved in the [commit log](https://github.com/Esraa3122/chat_app/commits/master/).
 
 ### How the code fits together
 
@@ -58,6 +59,7 @@ E-Chat began as a team project during my Flutter internship at iGenTech. This fo
 | Navigation and dependencies | [GoRouter routes](lib/config/routes) and [GetIt registration](lib/injection_container.dart) connect screens and services. |
 | Shared UI | [Reusable widgets](lib/shared_widgets), [themes](lib/config/themes) and [English and Arabic strings](assets/languages) support both reading directions. |
 | Live data | Firebase Authentication handles sign-in. Cloud Firestore streams provide chat and community updates. |
+| Media | [CloudinaryService](lib/core/services/cloudinary_service.dart) uploads images and audio. [VoiceCubit](lib/features/message/presentation/manager/voice_cubit/voice_cubit.dart) manages recording, preview, upload and retry. |
 
 ## Run locally
 
@@ -75,10 +77,16 @@ The widget tests use fixtures and run without signing in. To run the connected a
 
 1. Register an Android app with ID `com.esraamosad.echat` in your Firebase project. Replace `android/app/google-services.json` and change the project alias in `.firebaserc` before running your own fork. Android uses the native Google Services configuration. This demo targets Android only.
 2. Enable email/password sign-in and create the default Firestore database in production mode. Review [firestore.rules](firestore.rules) and [firestore.indexes.json](firestore.indexes.json). Publish them to your own project with the Firebase CLI. Check the project ID carefully before deploying.
-3. Photo uploads use Cloud Storage for Firebase. This requires a bucket and billing on the Blaze plan. Only enable it if you accept the cost. Review [storage.rules](storage.rules) and publish them before uploading test images. Shared download links allow access to anyone with the URL.
-4. Start an emulator or connect a device and run `flutter run`. Use two separate test accounts and sample phone numbers. Use email and password to sign in. Google sign-in is hidden in the demo. For your own build, register the signing certificate with Firebase, enable Google, download the updated OAuth configuration and build with `--dart-define=GOOGLE_SIGN_IN=true`.
+3. Create a dedicated [unsigned Cloudinary preset](https://cloudinary.com/documentation/upload_presets) for development. Restrict formats to JPG, JPEG, PNG, WebP and M4A, cap file size at 10 MiB or less and use unique asset names. Audio uses the video endpoint. The app needs no Firebase Storage bucket.
+4. Start an emulator or connect a device and run `flutter run --dart-define=CLOUDINARY_CLOUD_NAME=YOUR_CLOUD --dart-define=CLOUDINARY_UPLOAD_PRESET=YOUR_PRESET` to override both demo settings. Use two separate test accounts and sample phone numbers. Use email and password to sign in. Google sign-in is hidden in the demo. For your own build, register the signing certificate with Firebase, enable Google, download the updated OAuth configuration and build with `--dart-define=GOOGLE_SIGN_IN=true`.
 
 Use synthetic data only. The shared directory contains display names, account IDs and avatar URLs. Signed-in users can search by complete phone number. Phone numbers are self-reported and do not verify identity. Never commit signing keys, service accounts or access tokens.
+
+### Media and privacy
+
+Grant microphone access when prompted. Voice notes last up to two minutes and stay in a temporary file until you tap send. If Firestore fails after the upload, retry from the same preview to reuse the URL. Clearing a chat or discarding an already uploaded draft does not remove the asset from Cloudinary.
+
+Use only non-sensitive test media. The app checks Firebase sign-in before uploading. Anyone who knows the unsigned preset and cloud name can upload directly outside the app, and anyone with a media link can open it. Monitor usage and disable the demo preset when finished. For private conversations, use an authenticated backend, signed uploads, restricted delivery and server-side cleanup. Keep the API secret off the device and out of Git.
 
 ### Local rules checks
 
