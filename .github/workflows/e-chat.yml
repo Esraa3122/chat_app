@@ -124,7 +124,9 @@ jobs:
           cat > "$RUNNER_TEMP/notes.md" <<'NOTES'
           **E-Chat** combines direct and group conversations, community posts and a marketplace in Flutter.
 
-          - **E-Chat-Android.apk** is a test build signed with a temporary key. Uninstall a previous demo if Android reports a signature conflict. Use sample accounts only. Use non-sensitive samples. Anyone with the Cloudinary URL can open the media.
+          - **E-Chat-Android.apk** is a test build signed with a temporary key. Uninstall a previous demo if Android reports a signature conflict. Use sample accounts and non-sensitive media only. Anyone with the Cloudinary URL can open the media.
+          - New in 1.3.0 — Google sign-in, unique phone reservations, live group profiles, threaded comments, likes, an animated empty profile and twelve story gradients.
+          - Project owners should publish the matching Firestore rules and review the phone migration in the README before enabling registration. Google sign-in requires the Android certificate below and the Firebase OAuth setup in the README.
           - Tap the mic or choose Attachments → Record in any chat. Use pause to preview, the bin to discard, and the arrow to send. Tap the time to change playback speed. Photos and voice notes use Cloudinary.
           - **Android-certificate.txt** records the signing fingerprints for this build.
           - Download **E-Chat-Preview.html** and open it offline to explore the English and Arabic screens with sample data.

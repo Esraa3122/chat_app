@@ -43,7 +43,8 @@ These screenshots show Flutter widgets rendered with sample data. No real conver
 
 - **Chat** with a friend or a group, reply to messages and share media, contacts or locations.
 - **Send voice notes** in direct and group chats. Tap the mic or choose **Attachments → Record**. Tap pause to preview, the red bin to discard, or the arrow to send. You can also hold the mic and release to preview, or slide toward the bin to cancel. Tap the waveform to seek and the duration to cycle through 1×, 1.5× and 2×.
-- **Stay in touch** through stories, posts, comments and likes. The plus button in the feed opens the composer.
+- **Share a story** with a photo or one of twelve gradients. The text color adapts to the background.
+- **Follow conversations** with threaded replies, comment likes and live group names and avatars. The plus button in the feed opens the composer.
 - **Manage listings** with a cover photo, a gallery, a price and availability. Search by product name or type and keep favorites in one place. Buyers contact the seller directly.
 - **Switch languages and themes** or open **More → Help Center** to search questions by topic.
 
@@ -78,9 +79,31 @@ The widget tests use fixtures and run without signing in. To run the connected a
 1. Register an Android app with ID `com.esraamosad.echat` in your Firebase project. Replace `android/app/google-services.json` and change the project alias in `.firebaserc` before running your own fork. Android uses the native Google Services configuration. This demo targets Android only.
 2. Enable email/password sign-in and create the default Firestore database in production mode. Review [firestore.rules](firestore.rules) and [firestore.indexes.json](firestore.indexes.json). Publish them to your own project with the Firebase CLI. Check the project ID carefully before deploying.
 3. Create a dedicated [unsigned Cloudinary preset](https://cloudinary.com/documentation/upload_presets) for development. Restrict formats to JPG, JPEG, PNG, WebP and M4A, cap file size at 10 MiB or less and use unique asset names. Audio uses the video endpoint. The app needs no Firebase Storage bucket.
-4. Start an emulator or connect a device and run `flutter run --dart-define=CLOUDINARY_CLOUD_NAME=YOUR_CLOUD --dart-define=CLOUDINARY_UPLOAD_PRESET=YOUR_PRESET` to override both demo settings. Use two separate test accounts and sample phone numbers. Use email and password to sign in. Google sign-in is hidden in the demo. For your own build, register the signing certificate with Firebase, enable Google, download the updated OAuth configuration and build with `--dart-define=GOOGLE_SIGN_IN=true`.
+4. Start an emulator or connect a device and run `flutter run --dart-define=CLOUDINARY_CLOUD_NAME=YOUR_CLOUD --dart-define=CLOUDINARY_UPLOAD_PRESET=YOUR_PRESET` to override both demo settings. Use two separate test accounts and sample phone numbers.
 
 Use synthetic data only. The shared directory contains display names, account IDs and avatar URLs. Signed-in users can search by complete phone number. Phone numbers are self-reported and do not verify identity. Never commit signing keys, service accounts or access tokens.
+
+### Google sign-in on Android
+
+The original Google button is available on both sign-in and registration. A new profile needs a phone number. Returning users keep their existing profile.
+
+1. Enable **Google** in Firebase Authentication and choose a support email. In Project settings, add the SHA-1 of the installed APK to the Android app. Each demo uses a temporary certificate. Use the fingerprint from that release's `Android-certificate.txt` and update it when changing builds.
+2. For the published APK, deploy the matching rules and create the Firestore document `appConfig/google` in the Firebase console. Its only field should be a string named `webClientId` containing the public **Web client ID** from the Google provider's Web SDK configuration. Restart the app. Never put an OAuth client secret in this document. Only an administrator can write it.
+3. When building locally, you can instead download the updated `google-services.json` with OAuth clients or pass `--dart-define=GOOGLE_WEB_CLIENT_ID=YOUR_WEB_CLIENT_ID`. Register your local signing certificate too. Use `--dart-define=GOOGLE_SIGN_IN=false` to hide Google sign-in.
+
+### Upgrading to 1.3
+
+Publish the matching [Firestore rules](firestore.rules) to the intended Firebase project before trying sign-up, changing numbers, liking comments or editing stories. Check for custom rules first. Older clients cannot register or change phone numbers under these rules. GitHub Actions builds the APK and never deploys Firebase rules.
+
+The app normalizes Egyptian mobile numbers, including Arabic digits and the local zero, and uses the selected dial code for other countries. Profile changes and the unique phone reservation are one Firestore transaction. Numbers are self-reported. A reservation does not verify possession by SMS. Firebase Authentication accounts exist separately from Firestore profiles.
+
+**Existing data.** The app checks the legacy lookup during rollout. To protect existing numbers at the database level, backfill the canonical reservations before opening registration. Schedule this during maintenance, back up the database, check the project in `.firebaserc`, and use a trusted workstation with the Google Cloud CLI signed in as an authorized administrator. Run the audit first.
+
+```sh
+dart tools/firestore/migrate_phones.dart --project=YOUR_PROJECT_ID
+```
+
+After reviewing the counts, append `--apply` to migrate unique valid profiles. Each write checks that the original profile has not changed and the target number is free. The migration removes the former lookup row for that profile, never deletes accounts, and skips ambiguous or invalid numbers. Resolve conflicts with the account owners before reopening registration. Rerun the audit to confirm. Test only against a local Firestore emulator on port 8778 with `--emulator`.
 
 ### Media and privacy
 
