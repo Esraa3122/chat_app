@@ -28,7 +28,7 @@ class _Google extends Fake implements SignUpRepository {
       {required RequestPhone requestPhone}) async {
     if (!returning) {
       number = await requestPhone();
-      if (number == null) return const Left(ServerFailure('Cancelled'));
+      if (number == null) return const Left(SignInCancelled());
     }
     return Right(UserModel(
         uid: 'member',
@@ -69,6 +69,13 @@ void main() {
     addTearDown(cubit.close);
     await cubit.signInWithGoogle(() async => fail('Unexpected phone prompt'));
     expect(cubit.state, isA<GoogleSignInSuccess>());
+  });
+  test('Cancelling phone entry returns to idle without an error alert',
+      () async {
+    final cubit = _Google().create();
+    addTearDown(cubit.close);
+    await cubit.signInWithGoogle(() async => null);
+    expect(cubit.state, isA<GoogleSignInInitial>());
   });
   testWidgets('New Google profile completes its phone from the original button',
       (tester) async {

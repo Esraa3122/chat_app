@@ -1,3 +1,4 @@
+import 'package:chat_app/core/error/failures.dart';
 import 'package:chat_app/core/validations/phone_number.dart';
 import 'package:bloc/bloc.dart';
 import 'package:chat_app/core/helpers/shared_prefrences.dart';
@@ -82,6 +83,10 @@ class SignUpCubit extends Cubit<SignUpState> {
     final result = await googleSignInUseCase(requestPhone: requestPhone);
     if (isClosed) return;
     await result.fold<Future<void>>((failure) async {
+      if (failure is SignInCancelled) {
+        emit(GoogleSignInInitial());
+        return;
+      }
       emit(GoogleSignInFailure(errorMessage: failure.massage));
     }, (user) async {
       await cacheHelper.saveData(key: 'uid', val: user.uid);

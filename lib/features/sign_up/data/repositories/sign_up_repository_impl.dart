@@ -53,6 +53,7 @@ class SignUpRepositoryImpl extends SignUpRepository {
       return right(
           await remoteDataSource.signInWithGoogle(requestPhone: requestPhone));
     } on PhoneFailure catch (e) {
+      if (e.key == 'phone_cancelled') return left(const SignInCancelled());
       return left(ServerFailure(e.toString()));
     } on GoogleSignInException catch (e) {
       final configuration =

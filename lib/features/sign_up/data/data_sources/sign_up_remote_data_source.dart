@@ -107,7 +107,7 @@ class SignUpRemoteDataSourceImpl extends SignUpRemoteDataSource {
         if (userCredential.additionalUserInfo?.isNewUser == true) {
           await firebaseUser.delete();
         }
-        throw const PhoneFailure('google_cancelled');
+        throw const PhoneFailure('phone_cancelled');
       }
       final profile = UserModel(
           uid: firebaseUser.uid,
