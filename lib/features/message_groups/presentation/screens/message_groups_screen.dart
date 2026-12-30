@@ -1,3 +1,4 @@
+import 'package:image_picker/image_picker.dart';
 import 'package:chat_app/config/themes/message_entity_extension.dart';
 import 'package:chat_app/core/app_constants/context_ext.dart';
 import 'package:chat_app/core/utils/app_colors.dart';
@@ -11,7 +12,6 @@ import 'package:chat_app/features/message_groups/presentation/screens/widgets/ap
 import 'package:chat_app/features/message_groups/presentation/screens/widgets/app_bar_groups_messages2.dart';
 import 'package:chat_app/features/message_groups/presentation/screens/widgets/attachment_group_menu.dart';
 import 'package:chat_app/features/message_groups/presentation/screens/widgets/list_view_group_message_buble.dart';
-import 'package:chat_app/features/message_groups/presentation/screens/widgets/text_field_send_message.dart';
 import 'package:chat_app/shared_widgets/custom_loading.dart';
 import 'package:chat_app/shared_widgets/custom_text.dart';
 import 'package:easy_localization/easy_localization.dart';
@@ -57,7 +57,7 @@ class _MessageGroupsScreenState extends State<MessageGroupsScreen> {
     return Scaffold(
       backgroundColor: context.color.chatBackgroundColor,
       appBar: AppBarGroupsMessages2(context),
-      body: BlocBuilder<MessegeGroupCubit, MessegeGroupState>(
+      body: VoiceScope(child: BlocBuilder<MessegeGroupCubit, MessegeGroupState>(
         builder: (context, state) {
           String replySenderName = "unknown".tr();
           MessageEntity? currentReply;
@@ -143,36 +143,11 @@ class _MessageGroupsScreenState extends State<MessageGroupsScreen> {
                       onSendText: sendMessage,
                       onSendVoice: (message) => messegeGroupCubit
                           .sendGroupVoiceMessage(message, widget.group.id),
-                      input: Row(children: [
-                        Container(
-                          decoration: BoxDecoration(
-                            color: ColorsDark.white.withOpacity(0.2),
-                            shape: BoxShape.circle,
-                            boxShadow: [
-                              BoxShadow(
-                                color:
-                                    context.color.mainColor!.withOpacity(0.1),
-                                spreadRadius: 1,
-                                blurRadius: 5,
-                                offset: const Offset(0, 2),
-                              ),
-                            ],
-                          ),
-                          child: IconButton(
-                            onPressed: () {
-                              messegeGroupCubit.toggleMenu();
-                            },
-                            icon: Icon(Icons.add,
-                                color: ColorsDark.blueLight1, size: 28.sp),
-                          ),
-                        ),
-                        SizedBox(width: 12.w),
-                        Expanded(
-                          child: TextFieldSendMessage(
-                            controller: messegeGroupCubit.controller,
-                          ),
-                        ),
-                      ]),
+                      focusNode: focusNode,
+                      toggleMenu: messegeGroupCubit.toggleMenu,
+                      menuOpen: () => messegeGroupCubit.isMenuOpen,
+                      onCamera: () => messegeGroupCubit.sendGroupImageMessage(
+                          groupId: widget.group.id, source: ImageSource.camera),
                     ),
                   ],
                 ),
@@ -180,7 +155,7 @@ class _MessageGroupsScreenState extends State<MessageGroupsScreen> {
             ],
           );
         },
-      ),
+      )),
     );
   }
 }

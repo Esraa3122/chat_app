@@ -46,7 +46,7 @@ class MessageContent extends StatelessWidget {
         return Text('voice_invalid'.tr(), style: TextStyle(color: color));
       }
       return SizedBox(
-        width: 235.w,
+        width: 154.w.clamp(140.0, 192.0),
         child: VoicePlayer(
           key: ValueKey(voice.url),
           source: voice.url,

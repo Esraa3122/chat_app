@@ -3,7 +3,7 @@ import 'package:chat_app/core/services/cloudinary_service.dart';
 import 'package:chat_app/core/utils/app_colors.dart';
 import 'package:chat_app/features/message/data/data_sources/voice_recorder.dart';
 import 'package:chat_app/features/message/presentation/manager/voice_cubit/voice_cubit.dart';
-import 'package:chat_app/features/message/presentation/screens/widgets/send_icon.dart';
+import 'package:chat_app/features/message/presentation/screens/widgets/chat_input.dart';
 import 'package:chat_app/features/message/presentation/screens/widgets/voice_player.dart';
 import 'package:chat_app/features/message/presentation/screens/widgets/voice_wave.dart';
 import 'package:chat_app/injection_container.dart';
@@ -12,25 +12,46 @@ import 'package:easy_localization/easy_localization.dart'
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+class VoiceScope extends StatelessWidget {
+  final Widget child;
+  const VoiceScope({super.key, required this.child});
+
+  static void record(BuildContext context) {
+    final cubit = context.read<VoiceCubit>();
+    if (cubit.state.phase != VoicePhase.idle) return;
+    FocusScope.of(context).unfocus();
+    VoicePlayer.stopPlayback();
+    cubit.start();
+  }
+
+  @override
+  Widget build(BuildContext context) => BlocProvider(
+      create: (_) => VoiceCubit(getIt<CloudinaryService>(), VoiceRecorder()),
+      child: child);
+}
+
 class VoiceComposer extends StatefulWidget {
   final TextEditingController controller;
-  final Widget input;
-  final VoidCallback onSendText;
+  final FocusNode focusNode;
+  final VoidCallback onSendText, onCamera, toggleMenu;
+  final bool Function() menuOpen;
   final Future<void> Function(String) onSendVoice;
   const VoiceComposer(
       {super.key,
       required this.controller,
-      required this.input,
+      required this.focusNode,
       required this.onSendText,
-      required this.onSendVoice});
-
+      required this.onSendVoice,
+      required this.onCamera,
+      required this.toggleMenu,
+      required this.menuOpen});
   @override
   State<VoiceComposer> createState() => _VoiceComposerState();
 }
 
 class _VoiceComposerState extends State<VoiceComposer>
     with WidgetsBindingObserver {
-  late final cubit = VoiceCubit(getIt<CloudinaryService>(), VoiceRecorder());
+  late final cubit = context.read<VoiceCubit>();
 
   @override
   void initState() {
@@ -49,120 +70,97 @@ class _VoiceComposerState extends State<VoiceComposer>
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
-    cubit.close();
     super.dispose();
   }
 
+  void _menu() {
+    widget.focusNode.unfocus();
+    widget.toggleMenu();
+    setState(() {});
+  }
+
   void _record() {
-    if (cubit.state.phase != VoicePhase.idle) return;
-    FocusScope.of(context).unfocus();
-    VoicePlayer.stopPlayback();
-    cubit.start();
+    if (widget.menuOpen()) widget.toggleMenu();
+    VoiceScope.record(context);
+  }
+
+  Future<void> _send() async {
+    if (cubit.state.phase == VoicePhase.idle) {
+      if (widget.menuOpen()) _menu();
+      if (widget.controller.text.trim().isNotEmpty) widget.onSendText();
+      return;
+    }
+    if (cubit.state.phase == VoicePhase.recording) await cubit.finish();
+    if (mounted && cubit.state.phase == VoicePhase.preview) {
+      VoicePlayer.stopPlayback();
+      await cubit.send(widget.onSendVoice);
+    }
   }
 
   @override
-  Widget build(BuildContext context) {
-    return BlocBuilder<VoiceCubit, VoiceState>(
-        bloc: cubit,
-        builder: (context, state) {
-          final phase = state.phase;
-          final idle = phase == VoicePhase.idle;
-          final recording = phase == VoicePhase.recording;
-          final preview = phase == VoicePhase.preview;
-          final busy =
-              phase == VoicePhase.uploading || phase == VoicePhase.sending;
-          final color = context.color.textColor!;
-          final rtl = Directionality.of(context) == TextDirection.rtl;
-          return Column(mainAxisSize: MainAxisSize.min, children: [
-            if (state.error != null)
-              Padding(
-                  padding: const EdgeInsets.only(bottom: 6),
-                  child: Text(state.error!.tr(),
-                      style: TextStyle(color: color, fontSize: 13))),
-            Row(children: [
-              Expanded(
-                  child: idle
-                      ? widget.input
-                      : preview
-                          ? Row(children: [
-                              IconButton(
-                                  tooltip: 'voice_discard'.tr(),
-                                  icon: const Icon(Icons.delete_outline_rounded,
-                                      color: Colors.redAccent),
-                                  onPressed: cubit.cancel),
-                              Expanded(
-                                  child: VoicePlayer(
-                                      local: true,
-                                      source: cubit.draft!.path,
-                                      seconds: state.seconds,
-                                      levels: state.levels,
-                                      color: color))
-                            ])
-                          : busy
-                              ? Column(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                      Text(
-                                          (phase == VoicePhase.uploading
-                                                  ? 'uploading'
-                                                  : 'voice_sending')
-                                              .tr(),
-                                          style: TextStyle(color: color)),
-                                      const SizedBox(height: 5),
-                                      LinearProgressIndicator(
-                                          value: state.progress > 0
-                                              ? state.progress
-                                              : null),
-                                    ])
-                              : recording
-                                  ? Row(children: [
-                                      IconButton(
-                                          tooltip: 'voice_discard'.tr(),
-                                          onPressed: cubit.cancel,
-                                          icon: const Icon(Icons.delete_outline,
-                                              color: Colors.redAccent)),
-                                      Text(voiceTime(state.seconds),
-                                          style: TextStyle(
-                                              color: color,
-                                              fontWeight: FontWeight.bold)),
-                                      const SizedBox(width: 10),
-                                      Expanded(
-                                          child: VoiceWave(
-                                              levels: state.levels,
-                                              progress: 1,
-                                              color: ColorsDark.blueLight2)),
-                                    ])
-                                  : const LinearProgressIndicator()),
-              const SizedBox(width: 8),
-              ValueListenableBuilder<TextEditingValue>(
-                  valueListenable: widget.controller,
-                  builder: (context, text, child) {
-                    if (preview || (idle && text.text.trim().isNotEmpty)) {
-                      return Semantics(
-                          button: true,
-                          label: (preview && state.error != null
-                                  ? 'feed_retry'
-                                  : 'voice_send')
-                              .tr(),
-                          child: InkWell(
-                              onTap: preview
-                                  ? () => cubit.send(widget.onSendVoice)
-                                  : widget.onSendText,
-                              child: const SendIcon()));
-                    }
-                    return Semantics(
-                        label: (recording ? 'voice_stop' : 'record').tr(),
-                        button: true,
-                        child: GestureDetector(
+  Widget build(BuildContext context) =>
+      BlocBuilder<VoiceCubit, VoiceState>(builder: (context, state) {
+        final idle = state.phase == VoicePhase.idle;
+        final recording = state.phase == VoicePhase.recording;
+        final preview = state.phase == VoicePhase.preview;
+        final rtl = Directionality.of(context) == TextDirection.rtl;
+        final color = context.color.textColor!;
+        return Column(mainAxisSize: MainAxisSize.min, children: [
+          if (state.error != null)
+            Padding(
+                padding: const EdgeInsets.only(bottom: 6),
+                child: Text(state.error!.tr(),
+                    style: TextStyle(color: color, fontSize: 13))),
+          Row(children: [
+            Expanded(
+                child: idle
+                    ? ChatInput(
+                        controller: widget.controller,
+                        focusNode: widget.focusNode,
+                        onCamera: widget.onCamera,
+                        open: widget.menuOpen(),
+                        onMenu: _menu)
+                    : recording || preview
+                        ? _DraftBar(state: state)
+                        : Column(mainAxisSize: MainAxisSize.min, children: [
+                            if (state.phase == VoicePhase.uploading ||
+                                state.phase == VoicePhase.sending)
+                              Text(
+                                  (state.phase == VoicePhase.uploading
+                                          ? 'uploading'
+                                          : 'voice_sending')
+                                      .tr(),
+                                  style: TextStyle(color: color)),
+                            const SizedBox(height: 5),
+                            LinearProgressIndicator(
+                                value:
+                                    state.progress > 0 ? state.progress : null),
+                          ])),
+            const SizedBox(width: 9),
+            ValueListenableBuilder<TextEditingValue>(
+                valueListenable: widget.controller,
+                builder: (context, text, child) {
+                  final mic = idle && text.text.trim().isEmpty;
+                  final busy = !idle && !recording && !preview;
+                  final label = mic
+                      ? 'record'
+                      : preview && state.error != null
+                          ? 'feed_retry'
+                          : 'voice_send';
+                  // Keep this gesture detector mounted through a long press.
+                  return Semantics(
+                      button: true,
+                      label: label.tr(),
+                      child: GestureDetector(
                           behavior: HitTestBehavior.opaque,
-                          onTap: () {
-                            if (cubit.state.phase == VoicePhase.recording) {
-                              cubit.finish();
-                            } else {
-                              _record();
-                            }
+                          onTap: busy
+                              ? null
+                              : mic
+                                  ? _record
+                                  : _send,
+                          onLongPressStart: (_) {
+                            if (mic) _record();
                           },
-                          onLongPressStart: (_) => _record(),
                           onLongPressMoveUpdate: (details) {
                             if ((rtl ? 1 : -1) * details.offsetFromOrigin.dx >
                                     70 &&
@@ -177,44 +175,94 @@ class _VoiceComposerState extends State<VoiceComposer>
                               cubit.cancel();
                             }
                           },
-                          child: AnimatedContainer(
-                              duration: const Duration(milliseconds: 180),
-                              width: 46,
-                              height: 46,
-                              decoration: BoxDecoration(
+                          child: Container(
+                              width: 42,
+                              height: 42,
+                              decoration: const BoxDecoration(
                                   shape: BoxShape.circle,
                                   gradient: LinearGradient(
-                                      colors: recording
-                                          ? const [
-                                              Color(0xffff7b78),
-                                              Color(0xffd32f48)
-                                            ]
-                                          : const [
-                                              ColorsDark.blueLight1,
-                                              ColorsDark.blueLight2
-                                            ])),
-                              child: idle || recording
-                                  ? Icon(
-                                      recording
-                                          ? Icons.stop_rounded
-                                          : Icons.mic_rounded,
-                                      color: Colors.white)
-                                  : const Padding(
-                                      padding: EdgeInsets.all(13),
+                                      begin: Alignment.topLeft,
+                                      end: Alignment.bottomRight,
+                                      colors: [
+                                        ColorsDark.blueLight1,
+                                        ColorsDark.blueLight2
+                                      ]),
+                                  boxShadow: [
+                                    BoxShadow(
+                                        color: Color(0x2423acf4),
+                                        blurRadius: 9,
+                                        offset: Offset(0, 3))
+                                  ]),
+                              child: busy
+                                  ? const Padding(
+                                      padding: EdgeInsets.all(12),
                                       child: CircularProgressIndicator(
-                                          color: Colors.white,
-                                          strokeWidth: 2))),
-                        ));
-                  }),
-            ]),
-            if (preview)
-              Text('voice_notice'.tr(),
-                  textAlign: TextAlign.center,
-                  style: TextStyle(color: color, fontSize: 12)),
-            if (recording)
-              Text('voice_slide'.tr(),
-                  style: TextStyle(color: color, fontSize: 12)),
-          ]);
-        });
+                                          color: Colors.white, strokeWidth: 2))
+                                  : mic
+                                      ? const Icon(Icons.mic_rounded,
+                                          color: Colors.white, size: 25)
+                                      : const Icon(Icons.near_me_rounded,
+                                          color: Colors.white, size: 24))));
+                })
+          ]),
+          if (preview || recording)
+            Padding(
+                padding: const EdgeInsets.only(top: 4),
+                child: Text('voice_notice'.tr(),
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                        color: color.withValues(alpha: .72), fontSize: 11))),
+        ]);
+      });
+}
+
+class _DraftBar extends StatelessWidget {
+  final VoiceState state;
+  const _DraftBar({required this.state});
+  @override
+  Widget build(BuildContext context) {
+    final cubit = context.read<VoiceCubit>();
+    return Row(children: [
+      IconButton(
+          tooltip: 'voice_discard'.tr(),
+          onPressed: cubit.cancel,
+          icon: const Icon(Icons.delete_outline_rounded,
+              color: Color(0xffdf545e), size: 24)),
+      const SizedBox(width: 6),
+      Expanded(
+          child: Container(
+              height: 48,
+              decoration: BoxDecoration(
+                  color: ColorsDark.blueLight1,
+                  borderRadius: BorderRadius.circular(8)),
+              child: state.phase == VoicePhase.preview
+                  ? VoicePlayer(
+                      local: true,
+                      source: cubit.draft!.path,
+                      seconds: state.seconds,
+                      levels: state.levels,
+                      color: Colors.white)
+                  : Row(children: [
+                      IconButton(
+                          tooltip: 'voice_preview'.tr(),
+                          onPressed: cubit.finish,
+                          icon: const Icon(Icons.pause_circle_filled_rounded,
+                              color: Colors.white, size: 24)),
+                      Expanded(
+                          child: VoiceWave(
+                              levels: state.levels,
+                              progress: 1,
+                              color: Colors.white,
+                              live: true)),
+                      Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 12),
+                          child: Text(voiceTime(state.seconds),
+                              textDirection: TextDirection.ltr,
+                              style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w600)))
+                    ])))
+    ]);
   }
 }

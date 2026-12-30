@@ -1,3 +1,4 @@
+import 'package:chat_app/features/message/presentation/screens/widgets/voice_composer.dart';
 import 'package:chat_app/core/app_constants/context_ext.dart';
 import 'package:chat_app/core/utils/app_colors.dart';
 import 'package:chat_app/features/message/presentation/manager/message_cubit/message_cubit.dart';
@@ -10,7 +11,7 @@ import 'package:image_picker/image_picker.dart';
 
 class AttachmentMenu extends StatelessWidget {
   final String roomId;
-  final String ?friendId;
+  final String? friendId;
   const AttachmentMenu({super.key, required this.roomId, this.friendId});
 
   @override
@@ -37,24 +38,50 @@ class AttachmentMenu extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: [
               IconOptions(
-                icon: Icons.camera_alt, 
-                label: 'camera'.tr(), 
-                onPressed: () => 
-                cubit.sendImageMessage(roomId: roomId, friendId: friendId!, source: ImageSource.camera),),
-              IconOptions(icon: Icons.person, label: 'contact'.tr(), onPressed: () { 
-                cubit.sendContactMessage(chatId: roomId, friendId: friendId!);
-               },),
+                icon: Icons.camera_alt,
+                label: 'camera'.tr(),
+                onPressed: () => cubit.sendImageMessage(
+                    roomId: roomId,
+                    friendId: friendId!,
+                    source: ImageSource.camera),
+              ),
+              IconOptions(
+                icon: Icons.mic_rounded,
+                label: 'record'.tr(),
+                onPressed: () {
+                  if (cubit.isMenuOpen) cubit.toggleMenu();
+                  VoiceScope.record(context);
+                },
+              ),
+              IconOptions(
+                icon: Icons.person,
+                label: 'contact'.tr(),
+                onPressed: () {
+                  cubit.sendContactMessage(chatId: roomId, friendId: friendId!);
+                },
+              ),
             ],
           ),
           SizedBox(height: 24.h),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: [
-              IconOptions(icon: Icons.photo, label: 'gallery'.tr(), onPressed:() => 
-                cubit.sendImageMessage(roomId: roomId, friendId: friendId!, source: ImageSource.gallery),),
-              IconOptions(icon: Icons.location_on, label: 'my_location'.tr(), onPressed: () {
-                  cubit.sendLocationMessage(chatId: roomId, friendId: friendId!);
-                },),
+              IconOptions(
+                icon: Icons.photo,
+                label: 'gallery'.tr(),
+                onPressed: () => cubit.sendImageMessage(
+                    roomId: roomId,
+                    friendId: friendId!,
+                    source: ImageSource.gallery),
+              ),
+              IconOptions(
+                icon: Icons.location_on,
+                label: 'my_location'.tr(),
+                onPressed: () {
+                  cubit.sendLocationMessage(
+                      chatId: roomId, friendId: friendId!);
+                },
+              ),
               // IconOptions(icon: Icons.insert_drive_file, label: 'document'.tr(), onPressed: () {  },),
             ],
           ),

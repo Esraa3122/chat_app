@@ -175,11 +175,13 @@ void main() {
                     levels: [.1, .3],
                     color: Colors.black)))));
     expect(find.text('1:05'), findsOneWidget);
-    for (final speed in ['1×', '1.5×', '2×']) {
+    for (final speed in ['1:05', '1.5×', '2×']) {
       await tester.tap(find.text(speed));
       await tester.pump();
     }
     expect(find.text('1×'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 2));
+    expect(find.text('1:05'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

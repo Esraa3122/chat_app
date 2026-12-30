@@ -1,3 +1,4 @@
+import 'package:chat_app/features/message/presentation/screens/widgets/voice_composer.dart';
 import 'package:chat_app/core/app_constants/context_ext.dart';
 import 'package:chat_app/features/message/domain/entities/message_entity.dart';
 import 'package:chat_app/features/message/presentation/manager/message_cubit/message_cubit.dart';
@@ -50,7 +51,8 @@ class _MessageScreenState extends State<MessageScreen> {
     return Scaffold(
       backgroundColor: context.color.chatBackgroundColor,
       appBar: AppBarMessage(context, messageCubit, widget.roomId),
-      body: Column(
+      body: VoiceScope(
+          child: Column(
         children: [
           Expanded(
             child: Stack(
@@ -83,18 +85,19 @@ class _MessageScreenState extends State<MessageScreen> {
                                 userModel: friendData as UserModel,
                               ),
                             Expanded(
-                              child: messages.isEmpty && pendingImagePath == null
-                                  ? WelcomeMessage(
-                                      userModel: friendData as UserModel,
-                                      roomId: widget.roomId,
-                                    )
-                                  : ListViewBuilderMessages(
-                                      messageCubit: messageCubit,
-                                      messages: messages,
-                                      widget: widget,
-                                      focusNode: focusNode,
-                                      pendingImagePath: pendingImagePath,
-                                    ),
+                              child:
+                                  messages.isEmpty && pendingImagePath == null
+                                      ? WelcomeMessage(
+                                          userModel: friendData as UserModel,
+                                          roomId: widget.roomId,
+                                        )
+                                      : ListViewBuilderMessages(
+                                          messageCubit: messageCubit,
+                                          messages: messages,
+                                          widget: widget,
+                                          focusNode: focusNode,
+                                          pendingImagePath: pendingImagePath,
+                                        ),
                             ),
                           ],
                         );
@@ -129,7 +132,7 @@ class _MessageScreenState extends State<MessageScreen> {
             focusNode: focusNode,
           ),
         ],
-      ),
+      )),
     );
   }
 }

@@ -35,6 +35,7 @@ class _VoicePlayerState extends State<VoicePlayer> with WidgetsBindingObserver {
   bool _loading = false, _playing = false, _failed = false;
   Duration _elapsed = Duration.zero;
   double _speed = 1;
+  Timer? _speedHint;
   Duration get _duration =>
       _player?.duration ?? Duration(seconds: widget.seconds);
 
@@ -115,6 +116,7 @@ class _VoicePlayerState extends State<VoicePlayer> with WidgetsBindingObserver {
   void dispose() {
     if (_active == this) _active = null;
     WidgetsBinding.instance.removeObserver(this);
+    _speedHint?.cancel();
     _position?.cancel();
     _status?.cancel();
     _errors?.cancel();
@@ -128,81 +130,110 @@ class _VoicePlayerState extends State<VoicePlayer> with WidgetsBindingObserver {
     final fraction =
         ms > 0 ? (_elapsed.inMilliseconds / ms).clamp(0.0, 1.0) : 0.0;
     final color = widget.color;
-    return Column(mainAxisSize: MainAxisSize.min, children: [
-      Row(children: [
-        IconButton(
-            constraints: const BoxConstraints.tightFor(width: 38, height: 44),
-            padding: EdgeInsets.zero,
-            tooltip: (_failed
-                    ? 'feed_retry'
-                    : _playing
-                        ? 'voice_pause'
-                        : 'voice_play')
-                .tr(),
-            onPressed: _loading ? null : _toggle,
-            icon: _loading
-                ? SizedBox.square(
-                    dimension: 17,
-                    child:
-                        CircularProgressIndicator(strokeWidth: 2, color: color))
-                : Icon(
-                    _failed
-                        ? Icons.refresh_rounded
-                        : _playing
-                            ? Icons.pause_circle_filled_rounded
-                            : Icons.play_circle_fill_rounded,
-                    size: 30,
-                    color: color)),
-        Expanded(
-            child: LayoutBuilder(
-                builder: (context, box) => GestureDetector(
-                    behavior: HitTestBehavior.opaque,
-                    onTapUp: (details) {
-                      if (_player == null || box.maxWidth <= 0 || _loading) {
-                        return;
-                      }
-                      final ratio = details.localPosition.dx / box.maxWidth;
-                      final rtl =
-                          Directionality.of(context) == TextDirection.rtl;
-                      _player!
-                          .seek(Duration(
-                              milliseconds:
-                                  ((rtl ? 1 - ratio : ratio) * ms).round()))
-                          .catchError((_) => _fail());
-                    },
-                    child: SizedBox(
-                        height: 36,
-                        child: VoiceWave(
-                            levels: widget.levels,
-                            progress: fraction,
-                            color: color))))),
-        const SizedBox(width: 6),
-        Text(
-            voiceTime(_elapsed == Duration.zero
-                ? widget.seconds
-                : _elapsed.inSeconds),
-            style: TextStyle(fontSize: 12, color: color)),
-        TextButton(
-            style: TextButton.styleFrom(
-                padding: EdgeInsets.zero,
-                minimumSize: const Size(42, 38),
-                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                foregroundColor: color),
-            onPressed: () async {
-              setState(() => _speed = _speed == 1
-                  ? 1.5
-                  : _speed == 1.5
-                      ? 2
-                      : 1);
+    final speed = _speed == 1.5 ? '1.5×' : '${_speed.toInt()}×';
+    final time = voiceTime(
+        _elapsed == Duration.zero ? widget.seconds : _elapsed.inSeconds);
+    final clock = Tooltip(
+        message: 'voice_speed'.tr(),
+        child: InkWell(
+            onTap: () async {
+              setState(() {
+                _speed = _speed == 1
+                    ? 1.5
+                    : _speed == 1.5
+                        ? 2
+                        : 1;
+                _speedHint?.cancel();
+                _speedHint = Timer(const Duration(milliseconds: 1250), () {
+                  if (mounted) setState(() => _speedHint = null);
+                });
+              });
               try {
                 await _player?.setSpeed(_speed);
               } catch (_) {
                 _fail();
               }
             },
-            child: Text(_speed == 1.5 ? '1.5×' : '${_speed.toInt()}×',
-                style: const TextStyle(fontSize: 12))),
-      ]),
+            child: SizedBox(
+                width: widget.local ? 51 : 36,
+                height: 38,
+                child: Center(
+                    child: FittedBox(
+                        child: Text(_speedHint == null ? time : speed,
+                            textDirection: TextDirection.ltr,
+                            style: TextStyle(
+                                color: color,
+                                fontSize: 12,
+                                fontWeight: FontWeight.w500)))))));
+    return Column(mainAxisSize: MainAxisSize.min, children: [
+      Container(
+          height: widget.local ? 48 : 38,
+          padding: EdgeInsetsDirectional.only(end: widget.local ? 0 : 8),
+          decoration: BoxDecoration(
+              color: widget.local
+                  ? Colors.transparent
+                  : color.withValues(
+                      alpha: color == Colors.white ? 0.16 : 0.09),
+              borderRadius: BorderRadius.circular(8)),
+          child: Row(children: [
+            SizedBox(
+                width: widget.local ? 48 : 30,
+                child: IconButton(
+                    padding: EdgeInsets.zero,
+                    tooltip: (_failed
+                            ? 'feed_retry'
+                            : _playing
+                                ? 'voice_pause'
+                                : 'voice_play')
+                        .tr(),
+                    onPressed: _loading ? null : _toggle,
+                    icon: _loading
+                        ? SizedBox.square(
+                            dimension: 16,
+                            child: CircularProgressIndicator(
+                                strokeWidth: 2, color: color))
+                        : Icon(
+                            _failed
+                                ? Icons.refresh_rounded
+                                : widget.local
+                                    ? (_playing
+                                        ? Icons.pause_circle_filled_rounded
+                                        : Icons.play_circle_fill_rounded)
+                                    : (_playing
+                                        ? Icons.pause_rounded
+                                        : Icons.play_arrow_rounded),
+                            size: widget.local ? 24 : 21,
+                            color: color))),
+            if (!widget.local) ...[clock, const SizedBox(width: 6)],
+            Expanded(
+                child: LayoutBuilder(
+                    builder: (context, box) => GestureDetector(
+                        behavior: HitTestBehavior.opaque,
+                        onTapUp: (details) {
+                          if (_player == null ||
+                              box.maxWidth <= 0 ||
+                              _loading) {
+                            return;
+                          }
+                          final ratio =
+                              (details.localPosition.dx / box.maxWidth)
+                                  .clamp(0.0, 1.0);
+                          final rtl =
+                              Directionality.of(context) == TextDirection.rtl;
+                          _player!
+                              .seek(Duration(
+                                  milliseconds:
+                                      ((rtl ? 1 - ratio : ratio) * ms).round()))
+                              .catchError((_) => _fail());
+                        },
+                        child: SizedBox(
+                            height: 36,
+                            child: VoiceWave(
+                                levels: widget.levels,
+                                progress: fraction,
+                                color: color))))),
+            if (widget.local) clock,
+          ])),
       if (_failed)
         Text('voice_play_failed'.tr(),
             style: TextStyle(color: color, fontSize: 12)),

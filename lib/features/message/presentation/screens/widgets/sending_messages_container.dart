@@ -1,13 +1,12 @@
+import 'package:image_picker/image_picker.dart';
 import 'package:chat_app/config/themes/message_entity_extension.dart';
 import 'package:chat_app/core/app_constants/context_ext.dart';
 import 'package:chat_app/core/utils/app_colors.dart';
-import 'package:chat_app/core/utils/font_details.dart';
 import 'package:chat_app/features/message/domain/entities/message_entity.dart';
 import 'package:chat_app/features/message/presentation/manager/message_cubit/message_cubit.dart';
 import 'package:chat_app/features/message/presentation/screens/message_screen.dart';
 import 'package:chat_app/features/message/presentation/screens/widgets/reply_message_widget.dart';
 import 'package:chat_app/features/message/presentation/screens/widgets/voice_composer.dart';
-import 'package:chat_app/shared_widgets/custom_text_form_field.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -70,48 +69,13 @@ class SendingMessagesContainer extends StatelessWidget {
                 roomId: widget.roomId, friendId: widget.friendId),
             onSendVoice: (message) => messageCubit.sendVoiceMessage(
                 message, widget.roomId, widget.friendId),
-            input: Row(children: [
-              Container(
-                decoration: BoxDecoration(
-                  color: ColorsDark.white.withOpacity(0.2),
-                  shape: BoxShape.circle,
-                  boxShadow: [
-                    BoxShadow(
-                      color: context.color.mainColor!.withOpacity(0.1),
-                      spreadRadius: 1,
-                      blurRadius: 5,
-                      offset: const Offset(0, 2),
-                    ),
-                  ],
-                ),
-                child: IconButton(
-                  onPressed: () {
-                    context.read<MessageCubit>().toggleMenu();
-                  },
-                  icon: Icon(Icons.add,
-                      color: ColorsDark.blueLight1,
-                      size: FontDetails.fontSizeL),
-                ),
-              ),
-              SizedBox(width: 12.w),
-              Expanded(
-                child: CustomTextFormFieldWidget(
-                  fillColor: ColorsLight.mainTextColor.withOpacity(0.1),
-                  controller: messageCubit.controller,
-                  textInputType: TextInputType.multiline,
-                  focusNode: focusNode,
-                  hint: 'type_a_message'.tr(),
-                  hintColor: ColorsLight.mainTextColor,
-                  withBorders: true,
-                  validator: (String? value) {
-                    if (value == null || value.isEmpty) {
-                      return "Enter messege";
-                    }
-                    return null;
-                  },
-                ),
-              ),
-            ]),
+            focusNode: focusNode,
+            toggleMenu: messageCubit.toggleMenu,
+            menuOpen: () => messageCubit.isMenuOpen,
+            onCamera: () => messageCubit.sendImageMessage(
+                roomId: widget.roomId,
+                friendId: widget.friendId,
+                source: ImageSource.camera),
           ),
         ],
       ),

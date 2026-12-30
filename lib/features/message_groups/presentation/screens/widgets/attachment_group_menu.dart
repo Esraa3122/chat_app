@@ -1,3 +1,4 @@
+import 'package:chat_app/features/message/presentation/screens/widgets/voice_composer.dart';
 import 'package:chat_app/core/app_constants/context_ext.dart';
 import 'package:chat_app/core/utils/app_colors.dart';
 import 'package:chat_app/features/message/presentation/screens/widgets/icon_options.dart';
@@ -40,6 +41,14 @@ class AttachmentGroupMenu extends StatelessWidget {
                 label: 'camera'.tr(),
                 onPressed: () => cubit.sendGroupImageMessage(
                     groupId: groupId, source: ImageSource.camera),
+              ),
+              IconOptions(
+                icon: Icons.mic_rounded,
+                label: 'record'.tr(),
+                onPressed: () {
+                  if (cubit.isMenuOpen) cubit.toggleMenu();
+                  VoiceScope.record(context);
+                },
               ),
               IconOptions(
                   icon: Icons.person,

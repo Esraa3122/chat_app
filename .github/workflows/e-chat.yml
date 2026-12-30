@@ -125,7 +125,7 @@ jobs:
           **E-Chat** combines direct and group conversations, community posts and a marketplace in Flutter.
 
           - **E-Chat-Android.apk** is a test build signed with a temporary key. Uninstall a previous demo if Android reports a signature conflict. Use sample accounts only. Use non-sensitive samples. Anyone with the Cloudinary URL can open the media.
-          - Tap or hold the mic in a direct or group chat. Preview up to two minutes, discard, or send. Photos and voice notes use Cloudinary.
+          - Tap the mic or choose Attachments → Record in any chat. Use pause to preview, the bin to discard, and the arrow to send. Tap the time to change playback speed. Photos and voice notes use Cloudinary.
           - **Android-certificate.txt** records the signing fingerprints for this build.
           - Download **E-Chat-Preview.html** and open it offline to explore the English and Arabic screens with sample data.
           - Download the source archive and follow the README to run the app with your own Firebase project.

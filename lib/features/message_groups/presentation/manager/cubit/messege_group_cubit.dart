@@ -139,7 +139,7 @@ class MessegeGroupCubit extends Cubit<MessegeGroupState> with AttachmentSenderMi
     final XFile? pickedFile = await PickImageUtils().pickImage(source);
     if (pickedFile == null) return;
 
-    toggleMenu();
+    if (isMenuOpen) toggleMenu();
 
     if (state is MessegeGroupLoaded) {
       emit((state as MessegeGroupLoaded).copyWith(

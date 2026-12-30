@@ -42,14 +42,14 @@ These screenshots show Flutter widgets rendered with sample data. No real conver
 ## What you can do
 
 - **Chat** with a friend or a group, reply to messages and share media, contacts or locations.
-- **Send voice notes** in direct and group chats. Tap the mic to start and tap stop, or hold and release. Slide toward the text field to cancel a hold. Listen before sending or discard the draft. Tap the waveform to seek and the speed button to cycle through 1×, 1.5× and 2×.
+- **Send voice notes** in direct and group chats. Tap the mic or choose **Attachments → Record**. Tap pause to preview, the red bin to discard, or the arrow to send. You can also hold the mic and release to preview, or slide toward the bin to cancel. Tap the waveform to seek and the duration to cycle through 1×, 1.5× and 2×.
 - **Stay in touch** through stories, posts, comments and likes. The plus button in the feed opens the composer.
 - **Manage listings** with a cover photo, a gallery, a price and availability. Search by product name or type and keep favorites in one place. Buyers contact the seller directly.
 - **Switch languages and themes** or open **More → Help Center** to search questions by topic.
 
 ## This fork
 
-E-Chat began as a team project during my Flutter internship at iGenTech. This fork documents my follow-up work on the animated introduction, Help Center, group navigation, marketplace, post editor voice messages, Cloudinary uploads and stream lifecycle tests. The original team history is preserved in the [commit log](https://github.com/Esraa3122/chat_app/commits/master/).
+E-Chat began as a team project during my Flutter internship at iGenTech. This fork documents my follow-up work on the animated introduction, Help Center, group navigation, marketplace, post editor, voice messages, Cloudinary uploads and stream lifecycle tests. The original team history is preserved in the [commit log](https://github.com/Esraa3122/chat_app/commits/master/).
 
 ### How the code fits together
 

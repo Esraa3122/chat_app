@@ -202,7 +202,7 @@ class MessageCubit extends Cubit<MessageState> with AttachmentSenderMixin {
     final XFile? pickedFile = await PickImageUtils().pickImage(source);
     if (pickedFile == null) return;
 
-    toggleMenu();
+    if (isMenuOpen) toggleMenu();
 
     if (state is MessageLoadedState) {
       emit((state as MessageLoadedState).copyWith(
