@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="assets/images/Logo%20E-Chat_light.png" width="164" alt="E-Chat logo">
+  <img src="assets/images/Logo.png" width="80" alt="E-Chat speech bubbles">
   <h1>E-Chat</h1>
   <p>Real-time conversations, stories and a community marketplace in one Flutter app.</p>
   <p>محادثات فردية وجماعية وقصص وسوق للمنتجات، بالعربي والإنجليزي.</p>
@@ -12,30 +12,57 @@
 
 </div>
 
-| Conversations | Stories & posts | Marketplace |
+| Conversations | Community | Marketplace |
 | :---: | :---: | :---: |
-| <img src="screenshots/inbox.png" width="235" alt="Conversation list with unread message counts"> | <img src="screenshots/feed.png" width="235" alt="Stories above a post in the social feed"> | <img src="screenshots/marketplace.png" width="235" alt="Product search, availability and saved items"> |
+| [<img src="screenshots/inbox.png" width="235" alt="Recent chats and unread message counts">](screenshots/inbox.png) | [<img src="screenshots/feed.png" width="235" alt="Stories and posts in dark mode">](screenshots/feed.png) | [<img src="screenshots/marketplace.png" width="235" alt="Browse products and save favorites">](screenshots/marketplace.png) |
 
-From **Chats**, use the globe to open the social feed or the shopping cart to browse listings. Open a product to contact its seller, or tap the heart to come back to it later.
+From **Chats**, tap the globe for community posts or the shopping cart for products. Open a listing to contact the seller, or tap the heart to save it.
 
 ## Screen tour
 
-These screenshots show Flutter widgets rendered with sample data. No real conversations or customer accounts are shown.
+Compare the same conversation in both themes. The screenshots use Flutter screens and sample data. Select any image for a closer look.
 
-| Animated launch | Onboarding | Searchable help in Arabic |
-| :---: | :---: | :---: |
-| <img src="screenshots/splash.png" width="220" alt="E-Chat launch screen"> | <img src="screenshots/onboarding.png" width="220" alt="Group chat introduction"> | <img src="screenshots/help.png" width="220" alt="Right-to-left help categories in dark mode"> |
-
-| My products | Saved products | New post |
-| :---: | :---: | :---: |
-| <img src="screenshots/my-products.png" width="220" alt="Seller view with a direct edit button"> | <img src="screenshots/favorites.png" width="220" alt="Saved watch with a link to details"> | <img src="screenshots/composer.png" width="220" alt="Arabic composer with image and location actions"> |
+| Light mode | Dark mode |
+| :---: | :---: |
+| [<img src="screenshots/chat-light.png" width="275" alt="Photo and voice message in a light conversation">](screenshots/chat-light.png) | [<img src="screenshots/chat-dark.png" width="275" alt="The same conversation with dark bubbles and a visible input hint">](screenshots/chat-dark.png) |
 
 <details>
-<summary>Product forms and app information</summary>
+<summary><strong>Welcome and sign-in</strong></summary>
 
-| Add a listing | Edit a listing | About E-Chat |
+| Launch | Onboarding | Sign in |
 | :---: | :---: | :---: |
-| <img src="screenshots/add-product.png" width="220" alt="Cover image, gallery and product fields"> | <img src="screenshots/edit-product.png" width="220" alt="Prefilled product editor with availability switch"> | <img src="screenshots/about.png" width="220" alt="About page with a link to the Help Center"> |
+| [<img src="screenshots/splash.png" width="235" alt="E-Chat launch screen">](screenshots/splash.png) | [<img src="screenshots/onboarding.png" width="235" alt="Introduction to group chats">](screenshots/onboarding.png) | [<img src="screenshots/login.png" width="235" alt="Sign-in form in dark mode">](screenshots/login.png) |
+
+</details>
+
+<details>
+<summary><strong>Arabic screens · من اليمين لليسار</strong></summary>
+
+| القصص | إنشاء منشور | مركز المساعدة |
+| :---: | :---: | :---: |
+| [<img src="screenshots/story.png" width="235" alt="Arabic story editor with gradient backgrounds">](screenshots/story.png) | [<img src="screenshots/composer.png" width="235" alt="Arabic post composer with attachment options">](screenshots/composer.png) | [<img src="screenshots/help.png" width="235" alt="Arabic Help Center with topic filters">](screenshots/help.png) |
+
+</details>
+
+<details>
+<summary><strong>Buying and selling</strong></summary>
+
+| Browse | My products | Favorites |
+| :---: | :---: | :---: |
+| [<img src="screenshots/market-dark.png" width="235" alt="Marketplace search and listings in dark mode">](screenshots/market-dark.png) | [<img src="screenshots/my-products.png" width="235" alt="Seller view with an edit shortcut">](screenshots/my-products.png) | [<img src="screenshots/favorites.png" width="235" alt="Saved listings in dark mode">](screenshots/favorites.png) |
+
+| Add a product | Edit a product |
+| :---: | :---: |
+| [<img src="screenshots/add-product.png" width="275" alt="New product form in light mode">](screenshots/add-product.png) | [<img src="screenshots/edit-product.png" width="275" alt="Product editor in dark mode">](screenshots/edit-product.png) |
+
+</details>
+
+<details>
+<summary><strong>App information</strong></summary>
+
+| About E-Chat |
+| :---: |
+| [<img src="screenshots/about.png" width="275" alt="App information and version in dark mode">](screenshots/about.png) |
 
 </details>
 
@@ -125,5 +152,5 @@ firebase emulators:exec --only firestore --project demo-echat "node tools/firest
 [GitHub Actions](.github/workflows/e-chat.yml) runs analysis and Flutter tests, validates the gallery and checks the APK signature and application ID. Successful new versions on `master` publish a release. Pull requests only run checks.
 
 - **E-Chat-Android.apk** is a test build with a temporary signing key. Uninstall an older demo first if Android reports a signature conflict. This can remove local data.
-- **E-Chat-Preview.html** opens offline without a Firebase account. Screenshots include earlier design previews with sample data.
+- **E-Chat-Preview.html** opens offline without a Firebase account. Explore 17 English and Arabic screenshots in light and dark themes.
 - **Android-certificate.txt** and **SHA256SUMS.txt** identify the signing certificate and downloads for that version.
